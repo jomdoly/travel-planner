@@ -1,0 +1,161 @@
+{
+  "tripInfo": {
+    "dest": "제주도",
+    "start": "2026-05-05",
+    "end": "2026-05-08"
+  },
+  "activities": [
+    {
+      "id": "act-s01", "type": "transport", "title": "김포 → 제주 항공편",
+      "mapName": "김포국제공항", "url": "", "memo": "예약번호 KE1234 / 수하물 1개 포함",
+      "assignedDate": "2026-05-05", "assignedHour": 8, "height": 100
+    },
+    {
+      "id": "act-s02", "type": "transport", "title": "렌터카 픽업 (30분 일정)",
+      "mapName": "제주국제공항 렌터카 하우스", "url": "", "memo": "국제면허/신분증 지참",
+      "assignedDate": "2026-05-05", "assignedHour": 9.5, "height": 28
+    },
+    {
+      "id": "act-s03", "type": "activity", "title": "협재해변 산책 (2시간)",
+      "mapName": "협재해수욕장",
+      "url": "https://www.google.com/maps/place/Hyeopjae+Beach/@33.394,126.239,17z/data=!3d33.3940!4d126.2394",
+      "memo": "",
+      "assignedDate": "2026-05-05", "assignedHour": 10, "height": 136
+    },
+    {
+      "id": "act-s04", "type": "meal", "title": "고기국수 점심",
+      "mapName": "제주 고기국수 맛집", "url": "", "memo": "웨이팅 있을 수 있음. 대기 등록 먼저!",
+      "assignedDate": "2026-05-05", "assignedHour": 12, "height": 64
+    },
+    {
+      "id": "act-s05", "type": "cafe", "title": "오션뷰 카페",
+      "mapName": "애월 카페거리",
+      "url": "https://www.google.com/maps/search/?api=1&query=Aewol+Cafe+Street",
+      "memo": "",
+      "assignedDate": "2026-05-05", "assignedHour": 13.5, "height": 64
+    },
+    {
+      "id": "act-s06", "type": "activity", "title": "오설록 티뮤지엄",
+      "mapName": "오설록 티뮤지엄", "url": "", "memo": "",
+      "assignedDate": "2026-05-05", "assignedHour": 15, "height": 100
+    },
+    {
+      "id": "act-s07", "type": "meal", "title": "흑돼지 저녁",
+      "mapName": "제주시 흑돼지 거리", "url": "", "memo": "4인 예약 (18:00)",
+      "assignedDate": "2026-05-05", "assignedHour": 18, "height": 100
+    },
+    {
+      "id": "act-s08", "type": "accommodation", "title": "숙소 체크인",
+      "mapName": "제주시 호텔", "url": "", "memo": "체크인 15시 이후 / 주차 가능",
+      "assignedDate": "2026-05-05", "assignedHour": 20, "height": 64
+    },
+
+    {
+      "id": "act-s11", "type": "meal", "title": "호텔 조식",
+      "mapName": "", "url": "", "memo": "",
+      "assignedDate": "2026-05-06", "assignedHour": 7.5, "height": 64
+    },
+    {
+      "id": "act-s12", "type": "activity", "title": "한라산 영실 코스 (3시간)",
+      "mapName": "영실탐방안내소", "url": "", "memo": "도시락/물 챙기기. 입산 마감 시간 확인",
+      "assignedDate": "2026-05-06", "assignedHour": 9, "height": 208
+    },
+    {
+      "id": "act-s13", "type": "meal", "title": "산방산 근처 점심",
+      "mapName": "", "url": "", "memo": "",
+      "assignedDate": "2026-05-06", "assignedHour": 12.5, "height": 64
+    },
+    {
+      "id": "act-s14", "type": "activity", "title": "성산일출봉",
+      "mapName": "성산일출봉",
+      "url": "https://www.google.com/maps/search/?api=1&query=Seongsan+Ilchulbong",
+      "memo": "입장료 별도",
+      "assignedDate": "2026-05-06", "assignedHour": 14.5, "height": 136
+    },
+    {
+      "id": "act-s15", "type": "cafe", "title": "한라봉 에이드",
+      "mapName": "성산 카페", "url": "", "memo": "",
+      "assignedDate": "2026-05-06", "assignedHour": 17, "height": 28
+    },
+    {
+      "id": "act-s16", "type": "todo", "title": "내일 우도 배편 예약 확인",
+      "mapName": "", "url": "", "memo": "성산항 첫 배 08:00",
+      "assignedDate": "2026-05-06", "assignedHour": 21, "height": 28
+    },
+
+    {
+      "id": "act-s21", "type": "transport", "title": "우도행 배 (성산항)",
+      "mapName": "성산항", "url": "", "memo": "신분증 필수",
+      "assignedDate": "2026-05-07", "assignedHour": 8, "height": 64
+    },
+    {
+      "id": "act-s22", "type": "activity", "title": "우도 자전거 일주 (2.5시간)",
+      "mapName": "우도", "url": "", "memo": "전기자전거 대여 15,000원",
+      "assignedDate": "2026-05-07", "assignedHour": 10, "height": 172
+    },
+    {
+      "id": "act-s23", "type": "meal", "title": "겹침 테스트: 11시로 지정했지만 자동으로 밀림",
+      "mapName": "", "url": "", "memo": "우도 일주(10:00~12:30)와 겹쳐 12:30으로 밀려야 정상",
+      "assignedDate": "2026-05-07", "assignedHour": 11, "height": 64
+    },
+    {
+      "id": "act-s24", "type": "cafe", "title": "\"따옴표\" & <b>태그</b> <img src=x onerror=alert(1)> 테스트",
+      "mapName": "", "url": "", "memo": "특수문자가 그대로 글자로 보이고 alert이 뜨지 않으면 정상",
+      "assignedDate": "2026-05-07", "assignedHour": 15, "height": 64
+    },
+    {
+      "id": "act-s25", "type": "meal", "title": "해물탕 저녁",
+      "mapName": "", "url": "", "memo": "",
+      "assignedDate": "2026-05-07", "assignedHour": 18.5, "height": 100
+    },
+
+    {
+      "id": "act-s31", "type": "meal", "title": "호텔 조식 & 체크아웃",
+      "mapName": "", "url": "", "memo": "",
+      "assignedDate": "2026-05-08", "assignedHour": 8.5, "height": 100
+    },
+    {
+      "id": "act-s32", "type": "transport", "title": "렌터카 반납",
+      "mapName": "제주국제공항 렌터카 하우스", "url": "", "memo": "연료 가득 채워서 반납",
+      "assignedDate": "2026-05-08", "assignedHour": 11, "height": 28
+    },
+    {
+      "id": "act-s33", "type": "transport", "title": "제주 → 김포 항공편",
+      "mapName": "제주국제공항", "url": "", "memo": "",
+      "assignedDate": "2026-05-08", "assignedHour": 13, "height": 100
+    },
+
+    {
+      "id": "act-s41", "type": "activity", "title": "비 오면: 실내 수족관 (대기열)",
+      "mapName": "아쿠아플라넷 제주",
+      "url": "https://www.google.com/maps/search/?api=1&query=Aquaplanet+Jeju",
+      "memo": "우천 대체 일정. 원하는 날짜로 드래그해보세요",
+      "assignedDate": null, "assignedHour": null, "height": 64
+    },
+    {
+      "id": "act-s42", "type": "cafe", "title": "메모·링크 없는 단순 카드 (대기열)",
+      "mapName": "", "url": "", "memo": "",
+      "assignedDate": null, "assignedHour": null, "height": 64
+    },
+    {
+      "id": "act-s43", "type": "todo", "title": "구버전 형식 일정 (memo 필드 없음)",
+      "mapName": "", "url": "",
+      "assignedDate": null, "assignedHour": null, "height": 64
+    },
+    {
+      "id": "act-s44", "type": "todo", "title": "차단되는 링크 테스트 (javascript:)",
+      "mapName": "", "url": "javascript:alert('xss')", "memo": "🌎 링크 아이콘이 표시되지 않으면 정상",
+      "assignedDate": null, "assignedHour": null, "height": 64
+    },
+    {
+      "id": "act-s45", "type": "accommodation", "title": "여행 기간 밖 일정 (2026-05-12)",
+      "mapName": "", "url": "", "memo": "기간 밖 날짜라 대기열에 보이고, Markdown 내보내기에도 '미배치'로 나와야 정상",
+      "assignedDate": "2026-05-12", "assignedHour": 10, "height": 64
+    }
+  ],
+  "dayNotes": {
+    "2026-05-05": "이동일 · 비행기 08:00",
+    "2026-05-06": "한라산 날 · 일찍 취침",
+    "2026-05-07": "우도 · 비 예보 있음"
+  }
+}
