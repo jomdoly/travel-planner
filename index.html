@@ -110,9 +110,7 @@
         .time-slot .activity-item.compact-activity { min-height: 28px; padding: 2px 4px; display: block; }
         .compact-activity .activity-header { height: 0; }
         .compact-activity .activity-icons-left { display: none; }
-        .compact-activity .btn-group { position: absolute; top: 1px; right: 2px; gap: 2px; }
-        .compact-activity .icon-btn { width: 20px; height: 20px; font-size: 0.62rem; }
-        .compact-activity .activity-body { position: absolute; top: 2px; left: 6px; right: 48px; height: 20px; align-items: center; }
+        .compact-activity .activity-body { position: absolute; top: 2px; left: 6px; right: 6px; height: 20px; align-items: center; }
         .compact-activity .activity-title { font-size: 0.78rem; line-height: 18px; }
         .compact-activity .resizer { height: 5px; padding-bottom: 0; }
         .compact-activity .resizer::after { width: 20px; height: 3px; }
@@ -129,10 +127,51 @@
         .activity-link { font-size: 1rem; text-decoration: none; display: inline-flex; align-items: center; flex-shrink: 0; transition: transform 0.2s; cursor: pointer; }
         .activity-link:hover { transform: scale(1.2); }
         
-        .btn-group { display: flex; gap: 4px; z-index: 15; }
-        .icon-btn { font-size: 0.7rem; color: var(--text-muted); cursor: pointer; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: all 0.2s; background: rgba(0,0,0,0.05); }
-        .icon-btn:hover { background-color: #e2e8f0; color: var(--primary); }
-        .icon-btn.delete:hover { background-color: var(--danger); color: white; }
+        .activity-icons-left { min-width: 0; flex: 1 1 auto; }
+        .activity-info { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+        .activity-info-inline { flex-shrink: 0; margin-right: 4px; width: auto; font-size: 0.7rem; color: var(--text-muted); font-weight: 600; line-height: 18px; }
+        .activity-memo-icon { font-size: 0.8rem; cursor: help; flex-shrink: 0; }
+        .form-group textarea { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-md); font-size: 0.95rem; font-family: inherit; background-color: #f9fafb; resize: vertical; min-height: 64px; }
+        .form-group textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); background-color: white; }
+        .modal-content { max-height: 90vh; overflow-y: auto; }
+        .action-btn:disabled { opacity: 0.4; cursor: not-allowed; background-color: white; border-color: var(--border); color: var(--text-main); }
+
+        /* 🔒 읽기 전용(공유 링크로 열람) 모드 */
+        .action-btn.ro-only { display: none; }
+        body.read-only .action-btn.ro-only { display: inline-flex; }
+        body.read-only .header-actions > .edit-only { display: none; }
+        body.read-only .left-panel > h3,
+        body.read-only .left-panel > .form-group,
+        body.read-only .left-panel > .primary-btn { display: none; }
+        body.read-only #unassigned-list { margin-top: 0; }
+        body.read-only .resizer,
+        body.read-only #shareLinkBtn { display: none; }
+        body.read-only .activity-item { cursor: pointer; }
+        .muted-text { color: var(--text-muted); font-size: 0.85rem; line-height: 1.5; }
+
+        /* 픽토그램 아이콘 (SVG, 선 스타일) */
+        .ico { width: 1.15em; height: 1.15em; flex-shrink: 0; vertical-align: -0.2em; }
+        .ico-slot { display: inline-flex; align-items: center; }
+        .action-btn, .card-menu button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+        .primary-btn { display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .card-menu button { justify-content: flex-start; gap: 8px; }
+        #header-title { display: flex; align-items: center; gap: 8px; }
+        .activity-type .ico { width: 14px; height: 14px; vertical-align: 0; }
+        .activity-link { color: var(--primary); }
+        .activity-memo-icon { display: inline-flex; align-items: center; color: var(--text-muted); }
+        .route-icon-btn .ico { width: 18px; height: 18px; vertical-align: 0; }
+        .radio-label span { gap: 6px; }
+
+        /* 카드 길게 누르기(PC: 마우스, 모바일: 터치) 메뉴 */
+        .activity-item { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+        .activity-item:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+        .activity-item.menu-open { box-shadow: 0 0 0 2px var(--primary); }
+        .card-menu { position: fixed; z-index: 2000; display: none; flex-direction: column; min-width: 130px; padding: 4px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); }
+        .card-menu button { background: none; border: none; text-align: left; padding: 10px 12px; font: inherit; font-size: 0.9rem; border-radius: 6px; cursor: pointer; color: var(--text-main); }
+        .card-menu button:hover, .card-menu button:focus-visible { background: #f1f5f9; outline: none; }
+        .card-menu button.danger { color: var(--danger); }
+        .card-menu button.danger:hover, .card-menu button.danger:focus-visible { background: #fef2f2; }
+        body.read-only .left-panel > .edit-hint { display: none; }
 
         .type-meal .activity-type { background-color: #ffedd5; color: #c2410c; }
         .type-cafe .activity-type { background-color: #f3e8ff; color: #7e22ce; }
@@ -220,12 +259,16 @@
 <body>
 
     <header>
-        <h1 id="header-title">✈️ 나의 여행 플래너</h1>
+        <h1 id="header-title"><i class="ico-slot" data-icon="plane"></i><span>나의 여행 플래너</span></h1>
         <div class="header-actions">
             <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importData(event)">
-            <button class="action-btn" onclick="document.getElementById('importFile').click()">📂 불러오기</button>
+            <button class="action-btn edit-only" id="undoBtn" onclick="undo()" title="되돌리기 (Ctrl+Z)" disabled><i class="ico-slot" data-icon="undo"></i>되돌리기</button>
+            <button class="action-btn edit-only" id="redoBtn" onclick="redo()" title="다시 실행 (Ctrl+Y)" disabled><i class="ico-slot" data-icon="redo"></i>다시 실행</button>
+            <button class="action-btn edit-only" onclick="openPeriodModal()"><i class="ico-slot" data-icon="calendar"></i>여행 정보 수정</button>
+            <button class="action-btn edit-only" onclick="document.getElementById('importFile').click()"><i class="ico-slot" data-icon="folder"></i>불러오기</button>
             <button class="action-btn" onclick="openExportModal()">공유 / 내보내기</button>
-            <button class="reset-btn" onclick="resetPlanner()">새 여행 시작</button>
+            <button class="reset-btn edit-only" onclick="resetPlanner()">새 여행 시작</button>
+            <button class="action-btn ro-only" onclick="saveSharedCopy()"><i class="ico-slot" data-icon="download"></i>내 플래너로 가져오기</button>
         </div>
     </header>
 
@@ -244,8 +287,77 @@
             </div>
 
             <button class="action-btn" style="width: 100%; display: flex; justify-content: center; gap: 8px;" onclick="document.getElementById('importFile').click()">
-                📂 기존 플래너 파일(.json) 불러오기
+                <i class="ico-slot" data-icon="folder"></i>기존 플래너 파일(.json) 불러오기
             </button>
+        </div>
+    </div>
+
+    <div id="cardMenu" class="card-menu" data-html2canvas-ignore role="menu">
+        <button type="button" role="menuitem" onclick="cardMenuAction('edit')"><i class="ico-slot" data-icon="pencil"></i>수정</button>
+        <button type="button" role="menuitem" onclick="cardMenuAction('duplicate')"><i class="ico-slot" data-icon="copy"></i>복제</button>
+        <button type="button" role="menuitem" class="danger" onclick="cardMenuAction('delete')"><i class="ico-slot" data-icon="trash"></i>삭제</button>
+    </div>
+
+    <div id="shareModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content" style="max-width: 460px;">
+            <h2 style="margin-bottom: 12px;"><i class="ico-slot" data-icon="link"></i> 읽기 전용 공유 링크</h2>
+            <p class="muted-text" style="margin-top: 0; margin-bottom: 20px;">일정을 비밀번호로 암호화해 링크 안에 담습니다. 서버에는 저장되지 않으며, <b>링크와 비밀번호를 모두 가진 사람만</b> 읽기 전용으로 볼 수 있습니다.</p>
+            <div class="form-group">
+                <label>비밀번호 (6자 이상)</label>
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" id="sharePw" autocomplete="off" placeholder="링크와 다른 경로로 전달하세요">
+                    <button type="button" class="action-btn" style="white-space: nowrap;" onclick="generateSharePassword()">무작위 생성</button>
+                </div>
+            </div>
+            <div class="form-group" style="display: flex; gap: 16px; flex-wrap: wrap;">
+                <label style="display: flex; gap: 6px; align-items: center; font-weight: 400; margin: 0;"><input type="checkbox" id="shareInclMemo" checked style="width: auto; padding: 0;"> 상세 메모 포함</label>
+            </div>
+            <button class="primary-btn" id="shareCreateBtn" onclick="createShareLink()">링크 만들기</button>
+            <div id="shareResult" style="display: none; margin-top: 20px;">
+                <div class="form-group" style="margin-bottom: 8px;">
+                    <label>공유 링크</label>
+                    <textarea id="shareLink" readonly rows="3" onclick="this.select()"></textarea>
+                </div>
+                <button class="action-btn" style="width: 100%;" onclick="copyShareLink()"><i class="ico-slot" data-icon="copy"></i>링크 복사</button>
+                <p class="muted-text" id="shareNote" style="margin-bottom: 0;"></p>
+            </div>
+            <button class="reset-btn" style="width: 100%; border: none; margin-top: 8px; color: var(--text-muted);" onclick="closeShareModal()">닫기</button>
+        </div>
+    </div>
+
+    <div id="unlockModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <h2><i class="ico-slot" data-icon="lock"></i> 공유된 여행 일정</h2>
+            <p class="muted-text" style="text-align: center; margin-top: 0;">비밀번호를 입력하면 일정을 볼 수 있습니다. (읽기 전용)</p>
+            <div class="form-group"><input type="password" id="unlockPw" autocomplete="off" placeholder="비밀번호" onkeydown="if(event.key==='Enter') unlockShared()"></div>
+            <button class="primary-btn" id="unlockBtn" onclick="unlockShared()">열기</button>
+            <p id="unlockError" style="color: var(--danger); font-size: 0.85rem; text-align: center; min-height: 1.2em; margin: 12px 0 0 0;"></p>
+            <button class="reset-btn" style="width: 100%; border: none; margin-top: 8px; color: var(--text-muted);" onclick="exitSharedView()">공유 링크 닫고 내 플래너로 이동</button>
+        </div>
+    </div>
+
+    <div id="detailModal" class="modal-overlay" style="display: none;" onclick="if (event.target === this) closeDetailModal()">
+        <div class="modal-content">
+            <h2 id="detailTitle" style="font-size: 1.25rem; text-align: left; margin-bottom: 16px; word-break: break-word;"></h2>
+            <div id="detailBody" style="margin-bottom: 20px; font-size: 0.95rem;"></div>
+            <button class="primary-btn" onclick="closeDetailModal()">닫기</button>
+        </div>
+    </div>
+
+    <div id="periodModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <h2>여행 정보 수정</h2>
+            <div class="form-group"><label>목적지</label><input type="text" id="periodDest"></div>
+            <div class="form-group"><label>시작 날짜</label><input type="date" id="periodStart"></div>
+            <div class="form-group"><label>종료 날짜</label><input type="date" id="periodEnd"></div>
+            <div class="form-group">
+                <label style="display: flex; gap: 8px; align-items: flex-start; font-weight: 400;">
+                    <input type="checkbox" id="periodShift" checked style="width: auto; padding: 0; margin-top: 3px;">
+                    <span>날짜를 바꿔도 배치된 일정을 같은 Day(1일차, 2일차…)에 유지</span>
+                </label>
+            </div>
+            <button class="primary-btn" onclick="savePeriod()">저장</button>
+            <button class="reset-btn" style="width: 100%; border: none; margin-top: 8px; color: var(--text-muted);" onclick="closePeriodModal()">취소</button>
         </div>
     </div>
 
@@ -255,18 +367,18 @@
             <div class="form-group">
                 <label>분류</label>
                 <div class="radio-group" id="editActTypeGroup">
-                    <label class="radio-label"><input type="radio" name="editActType" value="meal"><span>식사 🍔</span></label>
-                    <label class="radio-label"><input type="radio" name="editActType" value="cafe"><span>카페 ☕</span></label>
-                    <label class="radio-label"><input type="radio" name="editActType" value="activity"><span>액티비티 🎢</span></label>
-                    <label class="radio-label"><input type="radio" name="editActType" value="transport"><span>이동 🚌</span></label>
-                    <label class="radio-label"><input type="radio" name="editActType" value="accommodation"><span>숙소 🛌</span></label>
-                    <label class="radio-label"><input type="radio" name="editActType" value="todo"><span>할일 📝</span></label>
+                    <label class="radio-label"><input type="radio" name="editActType" value="meal"><span><i class="ico-slot" data-icon="meal"></i>식사</span></label>
+                    <label class="radio-label"><input type="radio" name="editActType" value="cafe"><span><i class="ico-slot" data-icon="cafe"></i>카페</span></label>
+                    <label class="radio-label"><input type="radio" name="editActType" value="activity"><span><i class="ico-slot" data-icon="activity"></i>액티비티</span></label>
+                    <label class="radio-label"><input type="radio" name="editActType" value="transport"><span><i class="ico-slot" data-icon="transport"></i>이동</span></label>
+                    <label class="radio-label"><input type="radio" name="editActType" value="accommodation"><span><i class="ico-slot" data-icon="accommodation"></i>숙소</span></label>
+                    <label class="radio-label"><input type="radio" name="editActType" value="todo"><span><i class="ico-slot" data-icon="todo"></i>할일</span></label>
                 </div>
             </div>
             <div class="form-group"><label>일정 이름 (카드에 표시됨)</label><input type="text" id="editActTitle"></div>
             <div class="form-group"><label>장소 이름 (선택/동선용)</label><input type="text" id="editActMapName" placeholder="예: 스타벅스 강남점"></div>
             <div class="form-group"><label>구글 지도 URL (선택)</label><input type="text" id="editActUrl" placeholder="https://..."></div>
-            <button class="primary-btn" onclick="saveEditActivity()">수정 완료</button>
+            <div class="form-group"><label>상세 메모 (선택)</label><textarea id="editActMemo" rows="2" placeholder="예: 예약번호, 브레이크타임 15시"></textarea></div>            <button class="primary-btn" onclick="saveEditActivity()">수정 완료</button>
             <button class="reset-btn" style="width: 100%; border: none; margin-top: 8px; color: var(--text-muted);" onclick="closeEditModal()">취소</button>
         </div>
     </div>
@@ -275,9 +387,10 @@
         <div class="modal-content" style="max-width: 340px; text-align: center;">
             <h2 style="margin-bottom: 10px;">내보내기 옵션</h2>
             <p style="color: var(--text-muted); margin-bottom: 24px; font-size: 0.9rem;">원하시는 저장 방식을 선택해주세요.</p>
-            <button class="primary-btn" style="margin-bottom: 12px; background-color: #4f46e5;" onclick="exportJson()">📁 데이터 파일 (JSON) 저장</button>
-            <button class="primary-btn" style="margin-bottom: 12px; background-color: #f59e0b;" onclick="exportMarkdown()">📝 마크다운 문서 (MD) 저장</button>
-            <button class="primary-btn" style="margin-bottom: 16px; background-color: #10b981;" onclick="exportImage()">📸 타임테이블 이미지 (JPG) 저장</button>
+            <button class="primary-btn" style="margin-bottom: 12px; background-color: #4f46e5;" onclick="exportJson()"><i class="ico-slot" data-icon="file"></i>데이터 파일 (JSON) 저장</button>
+            <button class="primary-btn" style="margin-bottom: 12px; background-color: #f59e0b;" onclick="exportMarkdown()"><i class="ico-slot" data-icon="filetext"></i>마크다운 문서 (MD) 저장</button>
+            <button class="primary-btn" style="margin-bottom: 12px; background-color: #10b981;" onclick="exportImage()"><i class="ico-slot" data-icon="image"></i>타임테이블 이미지 (JPG) 저장</button>
+            <button class="primary-btn" id="shareLinkBtn" style="margin-bottom: 16px; background-color: #0ea5e9;" onclick="openShareModal()"><i class="ico-slot" data-icon="link"></i>읽기 전용 공유 링크 (비밀번호)</button>
             <button class="reset-btn" style="width: 100%; border: none; color: var(--text-muted);" onclick="closeExportModal()">취소</button>
         </div>
     </div>
@@ -288,19 +401,20 @@
             <div class="form-group">
                 <label>분류</label>
                 <div class="radio-group" id="actTypeGroup">
-                    <label class="radio-label"><input type="radio" name="actType" value="meal" checked><span>식사 🍔</span></label>
-                    <label class="radio-label"><input type="radio" name="actType" value="cafe"><span>카페 ☕</span></label>
-                    <label class="radio-label"><input type="radio" name="actType" value="activity"><span>액티비티 🎢</span></label>
-                    <label class="radio-label"><input type="radio" name="actType" value="transport"><span>이동 🚌</span></label>
-                    <label class="radio-label"><input type="radio" name="actType" value="accommodation"><span>숙소 🛌</span></label>
-                    <label class="radio-label"><input type="radio" name="actType" value="todo"><span>할일 📝</span></label>
+                    <label class="radio-label"><input type="radio" name="actType" value="meal" checked><span><i class="ico-slot" data-icon="meal"></i>식사</span></label>
+                    <label class="radio-label"><input type="radio" name="actType" value="cafe"><span><i class="ico-slot" data-icon="cafe"></i>카페</span></label>
+                    <label class="radio-label"><input type="radio" name="actType" value="activity"><span><i class="ico-slot" data-icon="activity"></i>액티비티</span></label>
+                    <label class="radio-label"><input type="radio" name="actType" value="transport"><span><i class="ico-slot" data-icon="transport"></i>이동</span></label>
+                    <label class="radio-label"><input type="radio" name="actType" value="accommodation"><span><i class="ico-slot" data-icon="accommodation"></i>숙소</span></label>
+                    <label class="radio-label"><input type="radio" name="actType" value="todo"><span><i class="ico-slot" data-icon="todo"></i>할일</span></label>
                 </div>
             </div>
             
             <div class="form-group"><label>일정 이름</label><input type="text" id="actTitle" placeholder="예: 커피 타임"></div>
             <div class="form-group"><label>장소 이름 (선택/동선용)</label><input type="text" id="actMapName" placeholder="예: 스타벅스 강남역점"></div>
             <div class="form-group"><label>구글 지도 URL (선택)</label><input type="text" id="actUrl" placeholder="https://..."></div>
-            <button class="primary-btn" onclick="addActivity()">일정 생성</button>
+            <div class="form-group"><label>상세 메모 (선택)</label><textarea id="actMemo" rows="2" placeholder="예: 예약번호, 브레이크타임 15시"></textarea></div>            <button class="primary-btn" onclick="addActivity()">일정 생성</button>
+            <p class="muted-text edit-hint" style="margin: 8px 0 0 0;"><i class="ico-slot" data-icon="bulb"></i> 일정 카드를 <b>길게 누르면</b> 수정 · 복제 · 삭제 메뉴가 나옵니다.</p>
 
             <div id="unassigned-list" ondrop="drop(event)" ondragover="allowDrop(event)">
                 <h4>배치 대기열 (이곳에 드롭하여 되돌리기)</h4>
@@ -314,12 +428,480 @@
         let tripInfo = null;
         let activities = [];
         let dayNotes = {};
+
+        // ===== 되돌리기 / 다시 실행 =====
+        const undoStack = [];
+        const redoStack = [];
+        const MAX_HISTORY = 50;
+
+        function currentState() { return JSON.stringify({ tripInfo, activities, dayNotes }); }
+
+        // 상태를 바꾸기 "직전"에 호출한다.
+        function snapshot() {
+            undoStack.push(currentState());
+            if (undoStack.length > MAX_HISTORY) undoStack.shift();
+            redoStack.length = 0;
+            updateHistoryButtons();
+        }
+
+        function restoreState(json) {
+            const s = JSON.parse(json);
+            // 메모 입력은 되돌리기 대상이 아니므로, 기간이 바뀐 경우에만 메모를 함께 복원한다.
+            const periodChanged = JSON.stringify(s.tripInfo) !== JSON.stringify(tripInfo);
+            tripInfo = s.tripInfo;
+            activities = s.activities;
+            if (periodChanged) dayNotes = s.dayNotes || {};
+            persistAll();
+            refreshAll();
+        }
+
+        function undo() {
+            if (readOnly || !undoStack.length || !tripInfo) return;
+            redoStack.push(currentState());
+            restoreState(undoStack.pop());
+            updateHistoryButtons();
+        }
+
+        function redo() {
+            if (readOnly || !redoStack.length || !tripInfo) return;
+            undoStack.push(currentState());
+            restoreState(redoStack.pop());
+            updateHistoryButtons();
+        }
+
+        function updateHistoryButtons() {
+            const u = document.getElementById('undoBtn'), r = document.getElementById('redoBtn');
+            if (u) u.disabled = undoStack.length === 0;
+            if (r) r.disabled = redoStack.length === 0;
+        }
+
+        function persistAll() {
+            localStorage.setItem('tripInfo', JSON.stringify(tripInfo));
+            localStorage.setItem('activities', JSON.stringify(activities));
+            localStorage.setItem('dayNotes', JSON.stringify(dayNotes));
+        }
+
+        function refreshAll() {
+            setHeaderTitle(`${tripInfo.dest} 여행 플래너 (${tripInfo.start} ~ ${tripInfo.end})`, 'plane');
+            renderTimetable();
+            renderActivities();
+        }
+
+        // ===== 픽토그램 아이콘 (SVG 선 스타일) =====
+        const ICONS = {
+            plane: "<path d=\"M22 2 11 13\"/><path d=\"M22 2 15 22l-4-9-9-4z\"/>",
+            meal: "<path d=\"M6 3v6a2 2 0 0 0 4 0V3\"/><path d=\"M8 11v10\"/><path d=\"M17 21V3c-2.5 1.5-3.5 5-3.5 8H17\"/>",
+            cafe: "<path d=\"M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z\"/><path d=\"M17 10h1.5a2.5 2.5 0 0 1 0 5H17\"/><path d=\"M8 3v2M12 3v2\"/>",
+            activity: "<path d=\"M3 9V6h18v3a3 3 0 0 0 0 6v3H3v-3a3 3 0 0 0 0-6z\"/><path d=\"M14 6v2M14 11v2M14 16v2\"/>",
+            transport: "<rect x=\"4\" y=\"4\" width=\"16\" height=\"13\" rx=\"2\"/><path d=\"M4 11h16\"/><circle cx=\"8\" cy=\"20\" r=\"1.4\"/><circle cx=\"16\" cy=\"20\" r=\"1.4\"/>",
+            accommodation: "<path d=\"M3 6v13\"/><path d=\"M3 15h18\"/><path d=\"M21 19v-6a2 2 0 0 0-2-2h-8v4\"/><circle cx=\"7\" cy=\"11\" r=\"1.5\"/>",
+            todo: "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><path d=\"m8.5 12 2.5 2.5 4.5-5\"/>",
+            pin: "<path d=\"M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/>",
+            note: "<path d=\"M4 5h16v10H10l-4 4v-4H4z\"/>",
+            route: "<circle cx=\"6\" cy=\"19\" r=\"2\"/><circle cx=\"18\" cy=\"5\" r=\"2\"/><path d=\"M8 19h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6\"/>",
+            undo: "<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10a6 6 0 0 1 0 12h-3\"/>",
+            redo: "<path d=\"m15 14 5-5-5-5\"/><path d=\"M20 9H10a6 6 0 0 0 0 12h3\"/>",
+            calendar: "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>",
+            folder: "<path d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>",
+            download: "<path d=\"M12 4v11\"/><path d=\"m7 11 5 5 5-5\"/><path d=\"M5 20h14\"/>",
+            pencil: "<path d=\"M4 20h4L19 9l-4-4L4 16z\"/><path d=\"m13.5 6.5 4 4\"/>",
+            copy: "<rect x=\"9\" y=\"9\" width=\"11\" height=\"11\" rx=\"2\"/><path d=\"M5 15V6a2 2 0 0 1 2-2h9\"/>",
+            trash: "<path d=\"M4 7h16\"/><path d=\"M9 7V4h6v3\"/><path d=\"m6 7 1 13h10l1-13\"/><path d=\"M10 11v6M14 11v6\"/>",
+            lock: "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>",
+            link: "<path d=\"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1\"/><path d=\"M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1\"/>",
+            file: "<path d=\"M6 3h8l5 5v13H6z\"/><path d=\"M14 3v5h5\"/>",
+            filetext: "<path d=\"M6 3h8l5 5v13H6z\"/><path d=\"M14 3v5h5\"/><path d=\"M9 13h6M9 17h6\"/>",
+            image: "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><circle cx=\"9\" cy=\"10\" r=\"1.5\"/><path d=\"m21 16-5-5-8 8\"/>",
+            bulb: "<path d=\"M9 18h6M10 21h4\"/><path d=\"M12 3a6 6 0 0 0-3.5 10.9c.7.6 1 1.4 1 2.1h5c0-.7.3-1.5 1-2.1A6 6 0 0 0 12 3z\"/>"
+        };
+        // 분류별 아이콘 색 (이미지 내보내기에서도 색이 유지되도록 속성으로 직접 지정)
+        const TYPE_LABELS = { meal: '식사', cafe: '카페', activity: '액티비티', transport: '이동', accommodation: '숙소', todo: '할일' };
+        const TYPE_COLORS = { meal: '#c2410c', cafe: '#7e22ce', activity: '#15803d', transport: '#0284c7', accommodation: '#be123c', todo: '#854d0e' };
+
+        function icon(name, color) {
+            const body = ICONS[name] || ICONS.pin;
+            return `<svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="${color || 'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+        }
+
+        function hydrateIcons() {
+            document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
+        }
+
+        function setHeaderTitle(text, iconName) {
+            document.getElementById('header-title').innerHTML = icon(iconName) + '<span>' + escapeHtml(text) + '</span>';
+        }
+
+        // ===== 카드 길게 누르기 메뉴 (PC: 마우스 / 모바일: 터치) =====
+        const LONG_PRESS_MS = 500;      // 이 시간 이상 누르고 있으면 메뉴 표시
+        const LONG_PRESS_MOVE_PX = 5;   // 이만큼 움직이면 드래그로 보고 취소
+        let lastPointerType = 'mouse';
+        let cardMenuActId = null;
+        let cardMenuOpenedAt = 0;
+
+        function attachCardMenu(div, act) {
+            let timer = null, sx = 0, sy = 0;
+            const cancel = () => { if (timer) { clearTimeout(timer); timer = null; } };
+
+            div.tabIndex = 0; // 키보드: Enter / 메뉴 키 / Shift+F10 으로 메뉴 열기
+
+            div.addEventListener('pointerdown', e => {
+                lastPointerType = e.pointerType;
+                if (e.pointerType === 'mouse' && e.button !== 0) return;
+                if (e.target.closest('a, .resizer')) return;
+                cancel();
+                sx = e.clientX; sy = e.clientY;
+                timer = setTimeout(() => { timer = null; openCardMenu(act.id, div, sx, sy); }, LONG_PRESS_MS);
+            });
+            div.addEventListener('pointermove', e => {
+                if (timer && Math.hypot(e.clientX - sx, e.clientY - sy) > LONG_PRESS_MOVE_PX) cancel();
+            });
+            ['pointerup', 'pointercancel', 'pointerleave', 'dragstart'].forEach(t => div.addEventListener(t, cancel));
+
+            // 모바일 길게 터치 시 브라우저 기본 메뉴(복사/공유 등)가 뜨지 않게 막는다.
+            div.addEventListener('contextmenu', e => { if (lastPointerType === 'touch' || lastPointerType === 'pen') e.preventDefault(); });
+
+            div.addEventListener('keydown', e => {
+                if (e.target !== div) return;
+                if (e.key === 'Enter' || e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) {
+                    e.preventDefault();
+                    openCardMenu(act.id, div, null, null);
+                }
+            });
+        }
+
+        function openCardMenu(id, cardEl, x, y) {
+            if (readOnly) return;
+            closeCardMenu();
+            const byKeyboard = (x === null);
+            cardMenuActId = id;
+            cardMenuOpenedAt = Date.now();
+            cardEl.classList.add('menu-open');
+
+            const menu = document.getElementById('cardMenu');
+            menu.style.display = 'flex';
+            const r = cardEl.getBoundingClientRect();
+            if (byKeyboard) { x = r.left + 16; y = r.bottom - 8; }
+            const w = menu.offsetWidth, h = menu.offsetHeight;
+            const left = Math.min(Math.max(8, x + 8), window.innerWidth - w - 8);
+            let top = y + 14;                                  // 손가락/커서에 가리지 않도록 약간 아래
+            if (top + h > window.innerHeight - 8) top = Math.max(8, y - h - 14);
+            menu.style.left = left + 'px';
+            menu.style.top = top + 'px';
+            if (byKeyboard) menu.querySelector('button').focus({ preventScroll: true });
+        }
+
+        function closeCardMenu() {
+            const menu = document.getElementById('cardMenu');
+            if (menu) menu.style.display = 'none';
+            document.querySelectorAll('.activity-item.menu-open').forEach(el => el.classList.remove('menu-open'));
+            cardMenuActId = null;
+        }
+
+        function cardMenuAction(action) {
+            if (Date.now() - cardMenuOpenedAt < 400) return; // 길게 누른 손을 떼는 순간의 오입력 방지
+            const id = cardMenuActId;
+            closeCardMenu();
+            if (!id) return;
+            if (action === 'edit') openEditModal(id);
+            else if (action === 'duplicate') duplicateActivity(id);
+            else if (action === 'delete') deleteActivity(id);
+        }
+
+        document.addEventListener('pointerdown', e => { if (cardMenuActId && !e.target.closest('#cardMenu')) closeCardMenu(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && cardMenuActId) closeCardMenu(); });
+        document.addEventListener('scroll', () => { if (cardMenuActId) closeCardMenu(); }, true);
+        // 주소창 접힘 등으로 발생하는 resize에는 반응하지 않고, 화면 회전 때만 닫는다.
+        window.addEventListener('orientationchange', () => { if (cardMenuActId) closeCardMenu(); });
+
+        // ===== 읽기 전용 공유 링크 (비밀번호로 암호화, 서버 저장 없음) =====
+        // 링크 형식: <페이지 주소>#s=<base64url( ver(1) | flags(1) | salt(16) | iv(12) | AES-GCM 암호문 )>
+        // flags bit0 = deflate-raw 압축 여부. 해시(#) 이후는 서버로 전송되지 않는다.
+        let readOnly = false;
+        const SHARE_PBKDF2_ITER = 300000;
+
+        function bytesToB64Url(bytes) {
+            let s = '';
+            for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+            return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        function b64UrlToBytes(str) {
+            const bin = atob(str.replace(/-/g, '+').replace(/_/g, '/'));
+            const out = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+            return out;
+        }
+
+        async function pipeBytes(bytes, transform) {
+            const writer = transform.writable.getWriter();
+            writer.write(bytes); writer.close();
+            return new Uint8Array(await new Response(transform.readable).arrayBuffer());
+        }
+
+        async function deriveShareKey(password, salt) {
+            const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+            return crypto.subtle.deriveKey(
+                { name: 'PBKDF2', salt, iterations: SHARE_PBKDF2_ITER, hash: 'SHA-256' },
+                base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+        }
+
+        async function encryptShare(obj, password) {
+            let data = new TextEncoder().encode(JSON.stringify(obj));
+            let flags = 0;
+            if (typeof CompressionStream !== 'undefined') { data = await pipeBytes(data, new CompressionStream('deflate-raw')); flags = 1; }
+            const salt = crypto.getRandomValues(new Uint8Array(16));
+            const iv = crypto.getRandomValues(new Uint8Array(12));
+            const header = new Uint8Array([1, flags]);
+            const key = await deriveShareKey(password, salt);
+            const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: header }, key, data));
+            const out = new Uint8Array(30 + ct.length);
+            out.set(header, 0); out.set(salt, 2); out.set(iv, 18); out.set(ct, 30);
+            return bytesToB64Url(out);
+        }
+
+        async function decryptShare(token, password) {
+            const raw = b64UrlToBytes(token);
+            if (raw.length < 47 || raw[0] !== 1) throw new Error('format');
+            const header = raw.slice(0, 2), salt = raw.slice(2, 18), iv = raw.slice(18, 30), ct = raw.slice(30);
+            const key = await deriveShareKey(password, salt);
+            let data = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: header }, key, ct));
+            if (header[1] & 1) {
+                if (typeof DecompressionStream === 'undefined') throw new Error('unsupported');
+                data = await pipeBytes(data, new DecompressionStream('deflate-raw'));
+            }
+            return JSON.parse(new TextDecoder().decode(data));
+        }
+
+        // --- 공유하는 쪽 ---
+        function openShareModal() {
+            if (!tripInfo || readOnly) return;
+            closeExportModal();
+            document.getElementById('sharePw').value = '';
+            document.getElementById('shareResult').style.display = 'none';
+            document.getElementById('shareModal').style.display = 'flex';
+        }
+
+        function closeShareModal() {
+            document.getElementById('shareModal').style.display = 'none';
+            document.getElementById('sharePw').value = '';
+            document.getElementById('shareLink').value = '';
+        }
+
+        function generateSharePassword() {
+            const chars = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 헷갈리는 문자 제외
+            const buf = crypto.getRandomValues(new Uint32Array(12));
+            document.getElementById('sharePw').value = Array.from(buf, n => chars[n % chars.length]).join('');
+        }
+
+        async function createShareLink() {
+            if (!tripInfo) return;
+            if (!window.crypto || !crypto.subtle) return alert('이 환경에서는 암호화를 사용할 수 없습니다. https 주소 또는 최신 브라우저에서 시도해주세요.');
+            const pw = document.getElementById('sharePw').value;
+            if (pw.length < 6) return alert('비밀번호는 6자 이상 입력해주세요.');
+            const inclMemo = document.getElementById('shareInclMemo').checked;
+            const payload = {
+                tripInfo, dayNotes,
+                activities: activities.map(({ cost, ...a }) => ({ ...a, memo: inclMemo ? (a.memo || '') : '' }))
+            };
+            const btn = document.getElementById('shareCreateBtn');
+            btn.disabled = true; btn.textContent = '암호화 중...';
+            try {
+                const token = await encryptShare(payload, pw);
+                const link = location.href.split('#')[0] + '#s=' + token;
+                document.getElementById('shareLink').value = link;
+                const notes = ['링크와 비밀번호는 서로 다른 경로로 전달하세요. (링크를 가진 사람은 비밀번호를 계속 추측해볼 수 있으니 길고 추측하기 어려운 비밀번호를 권장합니다.)',
+                               '이 링크는 만든 시점의 일정 스냅샷입니다. 일정을 고치면 새 링크를 만들어야 합니다.'];
+                if (location.protocol === 'file:') notes.push('주의: 지금 파일로 직접 열어 사용 중이라 이 링크는 다른 기기에서 열리지 않습니다. 이 페이지를 웹에 올린 주소(예: GitHub Pages)에서 링크를 만들어야 합니다.');
+                if (link.length > 6000) notes.push(`주의: 링크가 ${link.length.toLocaleString()}자로 깁니다. 일부 메신저에서 잘릴 수 있으니 메모 제외를 고려하세요.`);
+                document.getElementById('shareNote').innerHTML = notes.map(n => '• ' + escapeHtml(n)).join('<br>');
+                document.getElementById('shareResult').style.display = 'block';
+            } catch (e) {
+                alert('링크를 만드는 중 오류가 발생했습니다.');
+            } finally {
+                btn.disabled = false; btn.textContent = '링크 만들기';
+            }
+        }
+
+        async function copyShareLink() {
+            const ta = document.getElementById('shareLink');
+            try { await navigator.clipboard.writeText(ta.value); alert('링크를 복사했습니다. 비밀번호는 따로 전달해주세요.'); }
+            catch (e) { ta.select(); document.execCommand('copy'); alert('링크를 복사했습니다. 비밀번호는 따로 전달해주세요.'); }
+        }
+
+        // --- 열람하는 쪽 (읽기 전용) ---
+        function startSharedView() {
+            document.getElementById('tripModal').style.display = 'none';
+            document.getElementById('unlockModal').style.display = 'flex';
+            setTimeout(() => document.getElementById('unlockPw').focus(), 0);
+        }
+
+        async function unlockShared() {
+            const pw = document.getElementById('unlockPw').value;
+            const err = document.getElementById('unlockError');
+            if (!pw) return;
+            if (!window.crypto || !crypto.subtle) { err.textContent = '이 환경에서는 열 수 없습니다. 최신 브라우저에서 열어주세요.'; return; }
+            const btn = document.getElementById('unlockBtn');
+            btn.disabled = true; err.textContent = '확인 중...';
+            try {
+                const data = await decryptShare(location.hash.slice(3), pw);
+                const ti = data && data.tripInfo;
+                const dateOk = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+                if (!ti || typeof ti.dest !== 'string' || !dateOk(ti.start) || !dateOk(ti.end) || !Array.isArray(data.activities)) throw new Error('format');
+                if (getDates(ti.start, ti.end).length > 366) throw new Error('format');
+                applySharedData(data);
+            } catch (e) {
+                err.textContent = '비밀번호가 틀렸거나 링크가 손상되었습니다.';
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        // 열람 데이터는 메모리에만 둔다. (내 localStorage 플래너를 덮어쓰지 않음)
+        function applySharedData(data) {
+            readOnly = true;
+            document.body.classList.add('read-only');
+            tripInfo = { dest: data.tripInfo.dest, start: data.tripInfo.start, end: data.tripInfo.end };
+            activities = data.activities.map((a, i) => ({ ...a, id: String(a.id || ('act-shared-' + i)) }));
+            dayNotes = (data.dayNotes && typeof data.dayNotes === 'object') ? data.dayNotes : {};
+            renderTimetable();
+            getDates(tripInfo.start, tripInfo.end).forEach(d => resolveOverlaps(d));
+            renderActivities();
+            setHeaderTitle(`${tripInfo.dest} 여행 일정 (${tripInfo.start} ~ ${tripInfo.end}) · 읽기 전용`, 'lock');
+            const h4 = document.querySelector('#unassigned-list h4');
+            if (h4) h4.textContent = '미배치 일정 (참고용)';
+            document.getElementById('unlockModal').style.display = 'none';
+        }
+
+        function exitSharedView() {
+            history.replaceState(null, '', location.pathname + location.search);
+            location.reload();
+        }
+
+        function saveSharedCopy() {
+            if (!readOnly) return;
+            if (localStorage.getItem('tripInfo') && !confirm('이 브라우저에 저장된 기존 플래너가 있습니다. 공유받은 일정으로 덮어쓸까요? (기존 일정은 사라집니다)')) return;
+            persistAll();
+            history.replaceState(null, '', location.pathname + location.search);
+            location.reload();
+        }
+
+        function openDetailModal(id) {
+            const act = activities.find(a => a.id === id);
+            if (!act) return;
+            const rows = [['분류', TYPE_LABELS[act.type] || '일정']];
+            if (act.assignedDate && act.assignedHour !== null && act.assignedHour !== undefined) {
+                rows.push(['일시', `${act.assignedDate} (${getWeekday(act.assignedDate)}) ${formatHour(act.assignedHour)}~${formatHour(act.assignedHour + getDuration(act))}`]);
+            }
+            if (act.mapName) rows.push(['장소', act.mapName]);
+            const label = t => `font-size:0.75rem;color:var(--text-muted);font-weight:600;margin-bottom:2px;`;
+            let html = rows.map(([k, v]) => `<div style="margin-bottom:12px;"><div style="${label()}">${k}</div><div>${escapeHtml(v)}</div></div>`).join('');
+            if (act.memo) html += `<div style="margin-bottom:12px;"><div style="${label()}">메모</div><div style="white-space:pre-wrap;word-break:break-word;">${escapeHtml(act.memo)}</div></div>`;
+            const link = safeUrl(act.url || '');
+            if (link) html += `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" style="color:var(--primary);font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">${icon('pin')} 지도에서 보기</a>`;
+            document.getElementById('detailTitle').textContent = act.title;
+            document.getElementById('detailBody').innerHTML = html;
+            document.getElementById('detailModal').style.display = 'flex';
+        }
+
+        function closeDetailModal() { document.getElementById('detailModal').style.display = 'none'; }
+
+        window.addEventListener('hashchange', () => { if (location.hash.startsWith('#s=')) location.reload(); });
+
+        document.addEventListener('keydown', e => {
+            const t = e.target;
+            if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
+            if (!(e.ctrlKey || e.metaKey)) return;
+            const k = e.key.toLowerCase();
+            if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
+            else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); redo(); }
+        });
+
+        // ===== 시간 표시 헬퍼 =====
+        function getDuration(act) {
+            let steps = Math.round(((act.height || 64) - 64) / 36);
+            if (steps < -1) steps = -1;
+            return 1 + steps * 0.5;
+        }
+
+        function formatHour(h) {
+            const hh = Math.floor(h);
+            const mm = Math.round((h - hh) * 60);
+            return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+        }
+
+        function mdInline(act) {
+            let s = '';
+            if (act.memo) s += ` 💬 ${String(act.memo).replace(/\s*\n\s*/g, ' ')}`;
+            return s;
+        }
+
+        // ===== 일정 복제 =====
+        function duplicateActivity(id) {
+            const src = activities.find(a => a.id === id);
+            if (!src) return;
+            snapshot();
+            const copy = { ...src, id: 'act-' + Date.now() + '-' + Math.floor(Math.random() * 1000), assignedDate: null, assignedHour: null };
+            activities.push(copy);
+            localStorage.setItem('activities', JSON.stringify(activities));
+            renderActivities();
+        }
+
+        // ===== 여행 정보(목적지/기간) 수정 =====
+        function openPeriodModal() {
+            if (!tripInfo) return alert('먼저 여행을 시작해주세요!');
+            document.getElementById('periodDest').value = tripInfo.dest;
+            document.getElementById('periodStart').value = tripInfo.start;
+            document.getElementById('periodEnd').value = tripInfo.end;
+            document.getElementById('periodShift').checked = true;
+            document.getElementById('periodModal').style.display = 'flex';
+        }
+
+        function closePeriodModal() { document.getElementById('periodModal').style.display = 'none'; }
+
+        function savePeriod() {
+            const dest = document.getElementById('periodDest').value.trim();
+            const start = document.getElementById('periodStart').value;
+            const end = document.getElementById('periodEnd').value;
+            if (!dest || !start || !end) return alert('모든 정보를 입력해주세요!');
+            if (new Date(start) > new Date(end)) return alert('종료 날짜는 시작 날짜 이후여야 합니다.');
+
+            const oldDates = getDates(tripInfo.start, tripInfo.end);
+            const newDates = getDates(start, end);
+            const keepDay = document.getElementById('periodShift').checked;
+            // 기존 날짜 → 새 날짜 (범위 밖이면 null)
+            const mapDate = d => {
+                if (keepDay) { const i = oldDates.indexOf(d); return (i > -1 && i < newDates.length) ? newDates[i] : null; }
+                return newDates.includes(d) ? d : null;
+            };
+
+            const outside = activities.filter(a => a.assignedDate && mapDate(a.assignedDate) === null).length;
+            if (outside > 0 && !confirm(`${outside}개의 일정이 새 기간 밖에 있어 배치 대기열로 이동합니다. 계속할까요? (되돌리기로 복구할 수 있습니다)`)) return;
+
+            snapshot();
+            activities.forEach(a => {
+                if (!a.assignedDate) return;
+                const nd = mapDate(a.assignedDate);
+                if (nd === null) { a.assignedDate = null; a.assignedHour = null; }
+                else a.assignedDate = nd;
+            });
+            const newNotes = {};
+            Object.keys(dayNotes).forEach(d => { const nd = mapDate(d); if (nd) newNotes[nd] = dayNotes[d]; });
+            dayNotes = newNotes;
+            tripInfo = { dest, start, end };
+
+            persistAll();
+            refreshAll();
+            closePeriodModal();
+        }
         let editingActId = null; 
 
         document.addEventListener('DOMContentLoaded', () => {
+            hydrateIcons();
+            if (location.hash.startsWith('#s=')) { startSharedView(); return; }
             loadData();
             if (!tripInfo) document.getElementById('tripModal').style.display = 'flex';
             else initPlanner();
+            updateHistoryButtons();
         });
 
         function loadData() {
@@ -347,7 +929,7 @@
         }
 
         function initPlanner() {
-            document.getElementById('header-title').innerText = `✈️ ${tripInfo.dest} 여행 플래너 (${tripInfo.start} ~ ${tripInfo.end})`;
+            setHeaderTitle(`${tripInfo.dest} 여행 플래너 (${tripInfo.start} ~ ${tripInfo.end})`, 'plane');
             renderTimetable(); 
             getDates(tripInfo.start, tripInfo.end).forEach(date => {
                 resolveOverlaps(date);
@@ -361,27 +943,30 @@
             const title = document.getElementById('actTitle').value;
             const mapName = document.getElementById('actMapName').value;
             const url = document.getElementById('actUrl').value;
+            const memo = document.getElementById('actMemo').value.trim();
             
             if (!title) return alert('일정 이름을 입력해주세요.');
 
             const newAct = { 
                 id: 'act-' + Date.now(), 
-                type, title, mapName, url, 
+                type, title, mapName, url, memo,
                 assignedDate: null, assignedHour: null, 
                 height: 64 
             };
             
+            snapshot();
             activities.push(newAct);
             localStorage.setItem('activities', JSON.stringify(activities));
             
             document.getElementById('actTitle').value = ''; 
             document.getElementById('actMapName').value = ''; 
             document.getElementById('actUrl').value = '';
-            
+            document.getElementById('actMemo').value = '';            
             renderActivities();
         }
 
         function deleteActivity(id) {
+            snapshot();
             activities = activities.filter(act => act.id !== id);
             localStorage.setItem('activities', JSON.stringify(activities));
             
@@ -406,7 +991,7 @@
             document.getElementById('editActTitle').value = act.title;
             document.getElementById('editActMapName').value = act.mapName || '';
             document.getElementById('editActUrl').value = act.url || '';
-            
+            document.getElementById('editActMemo').value = act.memo || '';            
             document.getElementById('editModal').style.display = 'flex';
         }
 
@@ -423,13 +1008,15 @@
             const title = document.getElementById('editActTitle').value;
             const mapName = document.getElementById('editActMapName').value;
             const url = document.getElementById('editActUrl').value;
+            const memo = document.getElementById('editActMemo').value.trim();
             
             if (!title) return alert('일정 이름을 입력해주세요.');
             
             const actIndex = activities.findIndex(a => a.id === editingActId);
             if (actIndex > -1) {
+                snapshot();
                 activities[actIndex].type = type;
-                activities[actIndex].title = title;
+                activities[actIndex].memo = memo;                activities[actIndex].title = title;
                 activities[actIndex].mapName = mapName; 
                 activities[actIndex].url = url; 
                 localStorage.setItem('activities', JSON.stringify(activities));
@@ -440,7 +1027,7 @@
 
         function getDates(startDate, endDate) {
             const dates = []; let currentDate = new Date(startDate); const end = new Date(endDate);
-            while (currentDate <= end) { dates.push(currentDate.toISOString().split('T')[0]); currentDate.setDate(currentDate.getDate() + 1); }
+            while (currentDate <= end) { dates.push(currentDate.toISOString().split('T')[0]); currentDate.setUTCDate(currentDate.getUTCDate() + 1); }
             return dates;
         }
 
@@ -449,14 +1036,21 @@
             return ['일', '월', '화', '수', '목', '금', '토'][new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
         }
 
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+        }
+
+        // http(s) 링크만 허용 (javascript: 등 차단)
+        function safeUrl(url) {
+            try {
+                const u = new URL(String(url).trim());
+                return (u.protocol === 'http:' || u.protocol === 'https:') ? u.href : '';
+            } catch (e) { return ''; }
+        }
+
         function getTypeName(type) {
             const types = { 'meal': '식사 🍔', 'cafe': '카페 ☕', 'activity': '액티비티 🎢', 'transport': '이동 🚌', 'accommodation': '숙소 🛌', 'todo': '할일 📝' };
             return types[type] || '일정';
-        }
-
-        function getTypeEmoji(type) {
-            const emojis = { 'meal': '🍔', 'cafe': '☕', 'activity': '🎢', 'transport': '🚌', 'accommodation': '🛌', 'todo': '📝' };
-            return emojis[type] || '📌';
         }
 
         function renderTimetable() {
@@ -468,7 +1062,7 @@
                 dayDiv.innerHTML = `<div class="day-header">
                     <div class="day-heading-row">
                         <div class="day-date-label">Day ${index + 1} (${date} <span class="weekday-label">${getWeekday(date)}</span>)</div>
-                        <button type="button" data-html2canvas-ignore class="route-icon-btn" title="이 날의 동선 보기" aria-label="이 날의 동선 보기" onclick="openDailyRoute('${date}')">🗺️</button>
+                        <button type="button" data-html2canvas-ignore class="route-icon-btn" title="이 날의 동선 보기" aria-label="이 날의 동선 보기" onclick="openDailyRoute('${date}')">${icon('route')}</button>
                     </div>
                 </div>`;
 
@@ -479,6 +1073,7 @@
                 noteInput.placeholder = '이 날짜의 메모 (선택)';
                 noteInput.setAttribute('aria-label', `${date} 메모`);
                 noteInput.value = dayNotes[date] || '';
+                if (readOnly) { noteInput.readOnly = true; if (!noteInput.value) noteInput.style.display = 'none'; }
                 noteInput.addEventListener('input', () => {
                     const note = noteInput.value.trim();
                     if (note) dayNotes[date] = note;
@@ -527,26 +1122,29 @@
         function createActivityElement(act) {
             const div = document.createElement('div');
             const isCompact = (act.height || 64) <= 32;
-            div.className = `activity-item type-${act.type}${isCompact ? ' compact-activity' : ''}`; div.id = act.id; div.draggable = true; div.ondragstart = drag;
+            const isPlaced = act.assignedDate && act.assignedHour !== null && act.assignedHour !== undefined;
+            const timeText = isPlaced ? `${formatHour(act.assignedHour)}~${formatHour(act.assignedHour + getDuration(act))}` : '';
+            const infoText = timeText;
+            div.className = `activity-item type-${act.type}${isCompact ? ' compact-activity' : ''}`; div.id = act.id; div.draggable = !readOnly; div.ondragstart = drag;
 
             let html = `
                 <div class="activity-header">
                     <div class="activity-icons-left">
-                        <span class="activity-type">${getTypeEmoji(act.type)}</span>`;
+                        <span class="activity-type">${icon(ICONS[act.type] ? act.type : 'pin', TYPE_COLORS[act.type])}</span>
+                        ${infoText ? `<span class="activity-info">${escapeHtml(infoText)}</span>` : ''}
+                        ${act.memo ? `<span class="activity-memo-icon" title="${escapeHtml(act.memo)}">${icon('note', '#6b7280')}</span>` : ''}`;
             
-            if (act.url && act.url.trim() !== "") {
-                html += `<a data-html2canvas-ignore href="${act.url}" target="_blank" class="activity-link" title="지도에서 보기">🌎</a>`;
+            const linkHref = safeUrl(act.url || '');
+            if (linkHref) {
+                html += `<a data-html2canvas-ignore href="${escapeHtml(linkHref)}" target="_blank" rel="noopener noreferrer" class="activity-link" title="지도에서 보기">${icon('pin')}</a>`;
             }
             
             html += `
                     </div>
-                    <div data-html2canvas-ignore class="btn-group">
-                        <span class="icon-btn edit" onclick="openEditModal('${act.id}')">✏️</span>
-                        <span class="icon-btn delete" onclick="deleteActivity('${act.id}')">✕</span>
-                    </div>
                 </div>
                 <div class="activity-body">
-                    <span class="activity-title" title="${act.title}">${act.title}</span>
+                    ${isCompact && timeText ? `<span class="activity-info-inline">${escapeHtml(timeText)}</span>` : ''}
+                    <span class="activity-title" title="${escapeHtml(act.title)}">${escapeHtml(act.title)}</span>
                 </div>
                 <div data-html2canvas-ignore class="resizer"></div>
             `;
@@ -554,6 +1152,10 @@
             div.innerHTML = html;
 
             div.style.height = (act.height || 64) + 'px';
+            div.title = [act.title, timeText, act.memo].filter(Boolean).join('\n');
+
+            if (readOnly) div.addEventListener('click', e => { if (!e.target.closest('a')) openDetailModal(act.id); });
+            else attachCardMenu(div, act);
 
             const resizer = div.querySelector('.resizer');
             
@@ -592,6 +1194,7 @@
                         div.style.height = snappedHeight + 'px';
 
                         if (act.height !== snappedHeight) {
+                            snapshot();
                             act.height = snappedHeight;
                             const actIndex = activities.findIndex(a => a.id === act.id);
                             if (actIndex > -1) {
@@ -649,9 +1252,11 @@
             ev.preventDefault();
             if(ev.currentTarget.classList.contains('time-slot')) ev.currentTarget.classList.remove('drag-over');
 
+            if (readOnly) return;
             const dataId = ev.dataTransfer.getData("text");
             const actIndex = activities.findIndex(a => a.id === dataId);
             if (actIndex > -1) {
+                snapshot();
                 const dropTarget = ev.currentTarget;
                 if (dropTarget.classList.contains('time-slot')) {
                     activities[actIndex].assignedDate = dropTarget.dataset.date;
@@ -813,7 +1418,7 @@
                         const timeStr = `${h < 10 ? '0' + h : h}:${m === 0 ? '00' : m}`;
                         const typeStr = getTypeName(act.type); 
                         
-                        let line = `- **[${timeStr}]** \`${typeStr}\` ${act.title}`;
+                        let line = `- **[${formatHour(act.assignedHour)}~${formatHour(act.assignedHour + getDuration(act))}]** \`${typeStr}\` ${act.title}${mdInline(act)}`;
                         if (act.url) {
                             line += ` [📍 링크](${act.url})`;
                         }
@@ -823,12 +1428,12 @@
                 }
             });
 
-            const unassignedActs = activities.filter(act => !act.assignedDate);
+            const unassignedActs = activities.filter(act => !act.assignedDate || !dates.includes(act.assignedDate));
             if (unassignedActs.length > 0) {
                 mdText += `---\n\n## 📝 미배치 대기열 (참고용)\n\n`;
                 unassignedActs.forEach(act => {
                     const typeStr = getTypeName(act.type);
-                    let line = `- \`${typeStr}\` ${act.title}`;
+                    let line = `- \`${typeStr}\` ${act.title}${mdInline(act)}`;
                     if (act.url) {
                         line += ` [📍 링크](${act.url})`;
                     }
