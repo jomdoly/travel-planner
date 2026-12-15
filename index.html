@@ -9,6 +9,10 @@
     
     <script src="https://bernardo-castilho.github.io/DragDropTouch/DragDropTouch.js"></script>
 
+    <!-- 일 동선 지도 (Leaflet + OpenStreetMap) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
     <style>
         /* 🎨 CSS 변수 설정 */
         :root {
@@ -46,6 +50,18 @@
 
         .modal-overlay { position: fixed; inset: 0; background: rgba(17, 24, 39, 0.6); backdrop-filter: blur(4px); display: flex; justify-content: center; align-items: center; z-index: 1000; }
         .modal-content { background: var(--bg-surface); padding: 32px; border-radius: var(--radius-lg); width: 100%; max-width: 420px; box-shadow: var(--shadow-lg); }
+
+        /* 일 동선 모달 */
+        #routeMap { height: 340px; border-radius: var(--radius-md, 8px); border: 1px solid var(--border); margin-bottom: 12px; z-index: 0; }
+        .route-map-fallback { height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; color: var(--text-muted); font-size: 0.9rem; }
+        .route-pin-wrap { background: none; border: none; }
+        .route-pin { width: 30px; height: 30px; border-radius: 50%; background: var(--primary); color: #fff; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; }
+        #routeStops { list-style: none; margin: 0 0 14px; padding: 0; max-height: 180px; overflow-y: auto; }
+        .route-stop { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); }
+        .route-stop-num { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+        .route-stop.fail .route-stop-num { background: var(--text-muted); }
+        .route-stop-body { display: flex; flex-direction: column; min-width: 0; word-break: break-word; }
+        .route-stop-body small { color: var(--text-muted); }
         .modal-content h2 { margin-top: 0; margin-bottom: 24px; font-size: 1.5rem; text-align: center; }
         
         .form-group { margin-bottom: 20px; }
@@ -341,6 +357,26 @@
             <h2 id="detailTitle" style="font-size: 1.25rem; text-align: left; margin-bottom: 16px; word-break: break-word;"></h2>
             <div id="detailBody" style="margin-bottom: 20px; font-size: 0.95rem;"></div>
             <button class="primary-btn" onclick="closeDetailModal()">닫기</button>
+        </div>
+    </div>
+
+    <div id="routeModal" class="modal-overlay" style="display: none;" onclick="if (event.target === this) closeRouteModal()">
+        <div class="modal-content" style="max-width: 720px;">
+            <h2 id="routeTitle" style="font-size: 1.25rem; margin-bottom: 14px;"></h2>
+            <div id="routeMap"></div>
+            <ol id="routeStops"></ol>
+            <div class="form-group">
+                <label>구글 지도 이동수단 (한국은 자동차 길찾기 미지원)</label>
+                <select id="routeTravelMode">
+                    <option value="transit">대중교통</option>
+                    <option value="walking">도보</option>
+                    <option value="driving">자동차</option>
+                    <option value="bicycling">자전거</option>
+                </select>
+            </div>
+            <button class="primary-btn" onclick="openRouteInGoogle()">구글 지도에서 길찾기 열기</button>
+            <button class="primary-btn" id="routeSaveBtn" style="margin-top: 8px;" onclick="saveRouteImage()">지도 이미지 저장 (PNG)</button>
+            <button class="primary-btn" style="margin-top: 8px; background: var(--text-muted);" onclick="closeRouteModal()">닫기</button>
         </div>
     </div>
 
@@ -1272,48 +1308,222 @@
             }
         }
 
+        // ===== 일 동선 보기: 앱 내 지도(Leaflet/OSM) + 구글 지도 길찾기 =====
+        let routeMap = null, routeLayer = null, routeToken = 0, routeStops = [], routeDate = '';
+        let routeLastGeoCall = 0;
+
+        function formatRouteTime(hour) {
+            const h = Number(hour) || 0;
+            const hh = Math.floor(h), mm = Math.round((h - hh) * 60);
+            return String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+        }
+
         function openDailyRoute(targetDate) {
             const dailyActs = activities.filter(act => act.assignedDate === targetDate);
             if (dailyActs.length === 0) return alert('이 날짜에 배치된 일정이 없습니다. 일정을 먼저 배치해주세요!');
-            
+
             dailyActs.sort((a, b) => (Number(a.assignedHour) || 0) - (Number(b.assignedHour) || 0));
-            
-            const validRouteActs = dailyActs.filter(act => 
-                (act.mapName && act.mapName.trim() !== '') || 
+
+            const validRouteActs = dailyActs.filter(act =>
+                (act.mapName && act.mapName.trim() !== '') ||
                 (act.url && act.url.trim() !== '')
             );
 
             if (validRouteActs.length === 0) {
                 return alert('동선을 표시할 수 있는 장소 정보가 없습니다. (장소 이름이나 구글 지도 URL을 입력해주세요!)');
             }
-            
-            const places = validRouteActs.map(act => ({
-                label: (act.mapName && act.mapName.trim()) || act.title,
-                query: getGoogleMapsPlaceQuery(act)
-            }));
 
+            routeDate = targetDate;
+            routeStops = validRouteActs.map(act => {
+                const coords = getGoogleMapsCoordinates(act);
+                return {
+                    label: (act.mapName && act.mapName.trim()) || act.title,
+                    title: act.title,
+                    time: formatRouteTime(act.assignedHour),
+                    query: getGoogleMapsPlaceQuery(act),
+                    coord: coords.exact,
+                    approx: coords.approx,
+                    status: coords.exact ? 'ok' : 'pending'
+                };
+            });
+
+            document.getElementById('routeTitle').textContent = `${targetDate} (${getWeekday(targetDate)}) 동선`;
+            document.getElementById('routeModal').style.display = 'flex';
+            initRouteMap();
+            renderRouteStops();
+            drawRouteMap(true);
+            resolveRouteStops();
+        }
+
+        function closeRouteModal() {
+            routeToken++; // 진행 중인 위치 검색 중단
+            document.getElementById('routeModal').style.display = 'none';
+        }
+
+        function initRouteMap() {
+            const mapEl = document.getElementById('routeMap');
+            if (typeof L === 'undefined') {
+                mapEl.innerHTML = '<div class="route-map-fallback">지도 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인해주세요.<br>아래 버튼으로 구글 지도에서는 열 수 있습니다.</div>';
+                return;
+            }
+            if (!routeMap) {
+                routeMap = L.map(mapEl, { zoomControl: true });
+                L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png', {
+                    subdomains: 'abcd', maxZoom: 19, crossOrigin: true, // 이미지 저장(html2canvas)용
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &copy; <a href="https://carto.com/attribution" target="_blank" rel="noopener">CARTO</a>'
+                }).addTo(routeMap);
+                routeLayer = L.layerGroup().addTo(routeMap);
+                routeMap.setView([37.5665, 126.9780], 11);
+            }
+            routeMap.invalidateSize();
+        }
+
+        function drawRouteMap(fit) {
+            if (!routeMap || !routeLayer) return;
+            routeLayer.clearLayers();
+            const points = [];
+            routeStops.forEach((s, i) => {
+                if (!s.coord) return;
+                const latlng = [s.coord.lat, s.coord.lng];
+                points.push(latlng);
+                const icon = L.divIcon({
+                    className: 'route-pin-wrap',
+                    html: `<div class="route-pin">${i + 1}</div>`,
+                    iconSize: [30, 30], iconAnchor: [15, 15]
+                });
+                L.marker(latlng, { icon }).bindTooltip(`${i + 1}. ${s.label}`).addTo(routeLayer);
+            });
+            if (points.length > 1) L.polyline(points, { color: '#3b82f6', weight: 4, opacity: 0.8, dashArray: '8 8' }).addTo(routeLayer);
+            routeMap.invalidateSize();
+            if (points.length === 1) routeMap.setView(points[0], 15);
+            else if (points.length > 1) routeMap.fitBounds(points, { padding: [40, 40] });
+        }
+
+        function renderRouteStops() {
+            const statusText = { pending: '위치 확인 중…', ok: '', approx: '대략적인 위치', fail: '위치를 찾지 못함 (지도에 표시 안 됨)' };
+            document.getElementById('routeStops').innerHTML = routeStops.map((s, i) => `
+                <li class="route-stop ${s.status}">
+                    <span class="route-stop-num">${i + 1}</span>
+                    <span class="route-stop-body">
+                        <b>${escapeHtml(s.label)}</b>
+                        <small>${escapeHtml(s.time)}${s.label !== s.title ? ' · ' + escapeHtml(s.title) : ''}${statusText[s.status] ? ' · ' + statusText[s.status] : ''}</small>
+                    </span>
+                </li>`).join('');
+        }
+
+        // 장소 이름 → 좌표 (Photon/OSM, file:// 에서도 동작, 요청 간격 유지, sessionStorage 캐시)
+        async function geocodePlace(name) {
+            let cache = {};
+            try { cache = JSON.parse(sessionStorage.getItem('geoCache') || '{}'); } catch (e) {}
+            const key = name.toLowerCase();
+            if (key in cache) return cache[key];
+
+            const wait = routeLastGeoCall + 1100 - Date.now();
+            if (wait > 0) await new Promise(r => setTimeout(r, wait));
+            routeLastGeoCall = Date.now();
+            try {
+                const res = await fetch('https://photon.komoot.io/api/?limit=1&q=' + encodeURIComponent(name));
+                if (!res.ok) return null;
+                const data = await res.json();
+                const f = data.features && data.features[0];
+                const hit = f ? { lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0] } : null;
+                cache[key] = hit;
+                try { sessionStorage.setItem('geoCache', JSON.stringify(cache)); } catch (e) {}
+                return hit;
+            } catch (e) { return null; }
+        }
+
+        async function resolveRouteStops() {
+            const token = ++routeToken;
+            const dest = (tripInfo && tripInfo.dest) || '';
+            for (const s of routeStops) {
+                if (s.coord) continue;
+                // 좌표가 아닌 텍스트 질의(장소 이름)만 검색. 목적지를 붙여 동명 장소 오인을 줄인다.
+                const text = /^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(s.query) ? s.label : s.query;
+                let coord = await geocodePlace(`${text} ${dest}`.trim());
+                if (token !== routeToken) return;
+                if (!coord && dest) coord = await geocodePlace(text);
+                if (token !== routeToken) return;
+                if (coord) { s.coord = coord; s.status = 'ok'; }
+                else if (s.approx) { s.coord = s.approx; s.status = 'approx'; }
+                else s.status = 'fail';
+                renderRouteStops();
+                drawRouteMap(true);
+            }
+        }
+
+        // 지도에 핀이 꽂힌 모습을 PNG로 저장
+        async function saveRouteImage() {
+            if (!routeMap || typeof html2canvas === 'undefined') return alert('지도 이미지를 만들 수 없습니다. (지도 또는 라이브러리 로드 실패)');
+            if (!routeStops.some(s => s.coord)) return alert('지도에 표시된 핀이 아직 없습니다. 위치 확인이 끝난 뒤 다시 시도해주세요.');
+            const btn = document.getElementById('routeSaveBtn');
+            const label = btn.textContent;
+            btn.disabled = true; btn.textContent = '이미지 생성 중…';
+            try {
+                const canvas = await html2canvas(document.getElementById('routeMap'), {
+                    useCORS: true,
+                    backgroundColor: '#ffffff',
+                    scale: 2,
+                    ignoreElements: el => el.classList && el.classList.contains('leaflet-control-zoom') // 확대/축소 버튼만 제외, 저작자 표시는 유지
+                });
+                const a = document.createElement('a');
+                a.href = canvas.toDataURL('image/png');
+                a.download = `${(tripInfo && tripInfo.dest) || '여행'}_${routeDate}_동선.png`;
+                a.click();
+            } catch (e) {
+                alert('이미지 저장에 실패했습니다. 지도 타일을 불러온 뒤 다시 시도해주세요.');
+            } finally {
+                btn.disabled = false; btn.textContent = label;
+            }
+        }
+
+        // 구글 지도 길찾기 열기 (출발 + 경유 최대 9 + 도착)
+        function openRouteInGoogle() {
+            const maxStops = 11;
+            const places = routeStops.map(s => s.query);
             if (places.length === 1) {
                 const searchUrl = new URL('https://www.google.com/maps/search/');
                 searchUrl.searchParams.set('api', '1');
-                searchUrl.searchParams.set('query', places[0].query);
+                searchUrl.searchParams.set('query', places[0]);
                 window.open(searchUrl.toString(), '_blank', 'noopener');
                 return;
             }
 
-            const maxStops = 11; // origin + up to 9 waypoints + destination on desktop
             const routePlaces = places.slice(0, maxStops);
             const directionsUrl = new URL('https://www.google.com/maps/dir/');
             directionsUrl.searchParams.set('api', '1');
-            directionsUrl.searchParams.set('origin', routePlaces[0].query);
-            directionsUrl.searchParams.set('destination', routePlaces[routePlaces.length - 1].query);
+            // 한국은 자동차 길찾기가 지원되지 않아 기본값(자동차)이면 경로 실패가 잦다 → 이동수단을 명시
+            directionsUrl.searchParams.set('travelmode', document.getElementById('routeTravelMode').value);
+            directionsUrl.searchParams.set('origin', routePlaces[0]);
+            directionsUrl.searchParams.set('destination', routePlaces[routePlaces.length - 1]);
             if (routePlaces.length > 2) {
-                directionsUrl.searchParams.set('waypoints', routePlaces.slice(1, -1).map(place => place.query).join('|'));
+                directionsUrl.searchParams.set('waypoints', routePlaces.slice(1, -1).join('|'));
             }
             window.open(directionsUrl.toString(), '_blank', 'noopener');
 
             if (places.length > maxStops) {
-                alert(`Google Maps URL은 경유지를 최대 9개까지 지원하여, 시간순 앞의 ${maxStops}개 장소만 동선에 표시했습니다.`);
+                alert(`Google Maps URL은 출발·도착 외 경유지를 최대 9개까지 지원하여, 시간순 앞의 ${maxStops}개 장소만 표시했습니다.`);
             }
+        }
+
+        // 구글 지도 URL에서 좌표 추출: exact=핀 좌표, approx=화면 중심(@) 좌표
+        function getGoogleMapsCoordinates(act) {
+            const result = { exact: null, approx: null };
+            const rawUrl = (act.url || '').trim();
+            if (!rawUrl) return result;
+            const num = /-?\d+(?:\.\d+)?/.source;
+            const marker = rawUrl.match(new RegExp(`!3d(${num})!4d(${num})`));
+            if (marker) { result.exact = { lat: parseFloat(marker[1]), lng: parseFloat(marker[2]) }; return result; }
+            try {
+                const u = new URL(rawUrl);
+                for (const key of ['query', 'q', 'destination', 'daddr']) {
+                    const m = (u.searchParams.get(key) || '').trim().match(new RegExp(`^(${num}),\\s*(${num})$`));
+                    if (m) { result.exact = { lat: parseFloat(m[1]), lng: parseFloat(m[2]) }; return result; }
+                }
+            } catch (e) {}
+            const at = rawUrl.match(new RegExp(`@(${num}),(${num})`));
+            if (at) result.approx = { lat: parseFloat(at[1]), lng: parseFloat(at[2]) };
+            return result;
         }
 
         function getGoogleMapsPlaceQuery(act) {
