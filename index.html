@@ -299,7 +299,7 @@
     <header>
         <h1 id="header-title"><i class="ico-slot" data-icon="plane"></i><span>나의 여행 플래너</span></h1>
         <div class="header-actions">
-            <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importData(event)">
+            <input type="file" id="importFile" style="display: none;" onchange="importData(event)">
             <button class="action-btn edit-only" id="undoBtn" onclick="undo()" title="되돌리기 (Ctrl+Z)" disabled><i class="ico-slot" data-icon="undo"></i>되돌리기</button>
             <button class="action-btn edit-only" id="redoBtn" onclick="redo()" title="다시 실행 (Ctrl+Y)" disabled><i class="ico-slot" data-icon="redo"></i>다시 실행</button>
             <button class="action-btn edit-only" onclick="openPeriodModal()"><i class="ico-slot" data-icon="calendar"></i>여행 정보 수정</button>
@@ -1915,25 +1915,39 @@
             const dataStr = JSON.stringify({ tripInfo, activities, dayNotes }, null, 2);
             const blob = new Blob([dataStr], { type: "application/json" });
             const url = URL.createObjectURL(blob);
-            const a = document.createElement('a'); a.href = url; a.download = `${tripInfo.dest}_여행일정.json`; a.click();
-            URL.revokeObjectURL(url); closeExportModal();
+            const a = document.createElement('a'); a.href = url; a.download = `${tripInfo.dest}_여행일정.json`;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 10000); closeExportModal();
         }
 
+        // iOS Safari: accept=".json" 이면 파일 앱에서 json이 회색(선택 불가)으로 보일 수 있어 iOS에서는 필터를 걸지 않고 내용으로 검증한다.
+        (function setupImportAccept() {
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            if (!isIOS) document.getElementById('importFile').accept = '.json,application/json';
+        })();
+
         function importData(event) {
-            const file = event.target.files[0]; if (!file) return;
+            const input = event.target;
+            const file = input.files[0]; if (!file) return;
             const reader = new FileReader();
             reader.onload = function(e) {
                 try {
-                    const data = JSON.parse(e.target.result);
-                    if (data.tripInfo && data.activities) {
+                    // UTF-8 BOM(윈도우 메모장 등으로 저장한 파일)이 있으면 JSON.parse가 실패하므로 제거
+                    const data = JSON.parse(String(e.target.result).replace(/^\uFEFF/, ''));
+                    if (data && data.tripInfo && Array.isArray(data.activities)) {
                         localStorage.setItem('tripInfo', JSON.stringify(data.tripInfo));
                         localStorage.setItem('activities', JSON.stringify(data.activities));
                         localStorage.setItem('dayNotes', JSON.stringify(data.dayNotes || {}));
                         alert('일정을 성공적으로 불러왔습니다!'); location.reload();
                     } else alert('올바른 형식의 플래너 파일이 아닙니다.');
-                } catch (err) { alert('파일을 읽는 중 오류가 발생했습니다.'); }
+                } catch (err) { alert('파일 내용을 해석하지 못했습니다. 플래너에서 내보낸 JSON 파일인지 확인해주세요.'); }
             };
-            reader.readAsText(file); event.target.value = '';
+            reader.onerror = function() {
+                alert('파일을 읽지 못했습니다. iCloud 파일이라면 먼저 기기에 다운로드한 뒤 다시 시도해주세요.');
+            };
+            // iOS Safari는 읽기가 끝나기 전에 input.value를 비우면 파일 참조가 사라져 읽기에 실패할 수 있다 → 끝난 뒤에 초기화
+            reader.onloadend = function() { input.value = ''; };
+            reader.readAsText(file);
         }
 
         function exportImage() {
