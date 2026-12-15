@@ -55,8 +55,7 @@
         #routeMap { height: 340px; border-radius: var(--radius-md, 8px); border: 1px solid var(--border); margin-bottom: 12px; z-index: 0; }
         .route-map-fallback { height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; color: var(--text-muted); font-size: 0.9rem; }
         .route-pin { cursor: pointer; width: 30px; height: 30px; border-radius: 50%; background: var(--primary); color: #fff; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; }
-        .route-actions { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
-        .route-actions select { flex: 1; min-width: 0; height: 48px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-md); background: #f9fafb; font: inherit; font-size: 0.95rem; }
+        .route-actions { display: flex; gap: 10px; align-items: center; justify-content: flex-end; margin-bottom: 14px; }
         .route-actions .route-act-btn { flex: none; }
         .route-act-btn { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg-surface); color: var(--text-main); cursor: pointer; transition: all 0.2s; }
         .route-act-btn:hover { background: #f3f4f6; }
@@ -394,12 +393,6 @@
         <div class="modal-content" style="max-width: 720px;">
             <h2 id="routeTitle" style="font-size: 1.25rem; margin-bottom: 14px;"></h2>
             <div class="route-actions">
-                <select id="routeTravelMode" title="구글 지도 길찾기 이동수단 (한국은 자동차 길찾기 미지원)" aria-label="구글 지도 이동수단">
-                    <option value="transit">대중교통</option>
-                    <option value="walking">도보</option>
-                    <option value="driving">자동차 (한국 미지원)</option>
-                    <option value="bicycling">자전거</option>
-                </select>
                 <button type="button" class="route-act-btn primary" onclick="openRouteInGoogle()" title="구글 지도에서 길찾기 열기" aria-label="구글 지도에서 길찾기 열기"><i class="ico-slot" data-icon="route"></i></button>
                 <button type="button" class="route-act-btn" id="routeSaveBtn" onclick="saveRouteImage()" title="지도 이미지 저장 (PNG)" aria-label="지도 이미지 저장"><i class="ico-slot" data-icon="download"></i></button>
                 <button type="button" class="route-act-btn" onclick="closeRouteModal()" title="닫기" aria-label="닫기"><i class="ico-slot" data-icon="close"></i></button>
@@ -1841,8 +1834,8 @@
             const routePlaces = places.slice(0, maxStops);
             const directionsUrl = new URL('https://www.google.com/maps/dir/');
             directionsUrl.searchParams.set('api', '1');
-            // 한국은 자동차 길찾기가 지원되지 않아 기본값(자동차)이면 경로 실패가 잦다 → 이동수단을 명시
-            directionsUrl.searchParams.set('travelmode', document.getElementById('routeTravelMode').value);
+            // 한국은 자동차 길찾기가 지원되지 않아 기본값(자동차)이면 경로 실패가 잦다 → 항상 도보로 연다 (다른 수단은 구글 지도에서 직접 변경)
+            directionsUrl.searchParams.set('travelmode', 'walking');
             directionsUrl.searchParams.set('origin', routePlaces[0]);
             directionsUrl.searchParams.set('destination', routePlaces[routePlaces.length - 1]);
             if (routePlaces.length > 2) {
