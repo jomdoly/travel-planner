@@ -9,9 +9,9 @@
     
     <script src="https://bernardo-castilho.github.io/DragDropTouch/DragDropTouch.js"></script>
 
-    <!-- 일 동선 지도 (Leaflet + OpenStreetMap) -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- 일 동선 지도 (MapLibre GL + OpenFreeMap 벡터 타일, 키 불필요) -->
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 
     <style>
         /* 🎨 CSS 변수 설정 */
@@ -54,8 +54,7 @@
         /* 일 동선 모달 */
         #routeMap { height: 340px; border-radius: var(--radius-md, 8px); border: 1px solid var(--border); margin-bottom: 12px; z-index: 0; }
         .route-map-fallback { height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; color: var(--text-muted); font-size: 0.9rem; }
-        .route-pin-wrap { background: none; border: none; }
-        .route-pin { width: 30px; height: 30px; border-radius: 50%; background: var(--primary); color: #fff; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; }
+        .route-pin { cursor: pointer; width: 30px; height: 30px; border-radius: 50%; background: var(--primary); color: #fff; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; }
         #routeStops { list-style: none; margin: 0 0 14px; padding: 0; max-height: 180px; overflow-y: auto; }
         .route-stop { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); }
         .route-stop-num { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
@@ -1308,8 +1307,8 @@
             }
         }
 
-        // ===== 일 동선 보기: 앱 내 지도(Leaflet/OSM) + 구글 지도 길찾기 =====
-        let routeMap = null, routeLayer = null, routeToken = 0, routeStops = [], routeDate = '';
+        // ===== 일 동선 보기: 앱 내 지도(MapLibre/OpenFreeMap) + 구글 지도 길찾기 =====
+        let routeMap = null, routeMarkers = [], routeMapLoaded = false, routeToken = 0, routeStops = [], routeDate = '';
         let routeLastGeoCall = 0;
 
         function formatRouteTime(hour) {
@@ -1362,41 +1361,67 @@
 
         function initRouteMap() {
             const mapEl = document.getElementById('routeMap');
-            if (typeof L === 'undefined') {
+            if (typeof maplibregl === 'undefined') {
                 mapEl.innerHTML = '<div class="route-map-fallback">지도 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인해주세요.<br>아래 버튼으로 구글 지도에서는 열 수 있습니다.</div>';
                 return;
             }
             if (!routeMap) {
-                routeMap = L.map(mapEl, { zoomControl: true });
-                L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-                    maxZoom: 18, crossOrigin: true, // 이미지 저장(html2canvas)용. Esri 타일은 키/Referer 없이 file:// 에서도 동작
-                    attribution: 'Tiles &copy; Esri, HERE, Garmin, OpenStreetMap contributors'
-                }).addTo(routeMap);
-                routeLayer = L.layerGroup().addTo(routeMap);
-                routeMap.setView([37.5665, 126.9780], 11);
+                try {
+                    routeMap = new maplibregl.Map({
+                        container: mapEl,
+                        style: 'https://tiles.openfreemap.org/styles/liberty',
+                        center: [126.9780, 37.5665],
+                        zoom: 10,
+                        attributionControl: { compact: true },
+                        preserveDrawingBuffer: true // 이미지 저장용
+                    });
+                } catch (e) {
+                    routeMap = null;
+                    mapEl.innerHTML = '<div class="route-map-fallback">이 브라우저에서는 지도를 표시할 수 없습니다. (WebGL 필요)<br>아래 버튼으로 구글 지도에서는 열 수 있습니다.</div>';
+                    return;
+                }
+                routeMap.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+                routeMap.on('load', () => {
+                    routeMap.addSource('route-line', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+                    routeMap.addLayer({
+                        id: 'route-line', type: 'line', source: 'route-line',
+                        layout: { 'line-join': 'round', 'line-cap': 'round' },
+                        paint: { 'line-color': '#3b82f6', 'line-width': 4, 'line-opacity': 0.85, 'line-dasharray': [2, 1.5] }
+                    });
+                    routeMapLoaded = true;
+                    drawRouteMap(true);
+                });
             }
-            routeMap.invalidateSize();
+            routeMap.resize();
         }
 
         function drawRouteMap(fit) {
-            if (!routeMap || !routeLayer) return;
-            routeLayer.clearLayers();
+            if (!routeMap) return;
+            routeMarkers.forEach(m => m.remove());
+            routeMarkers = [];
             const points = [];
             routeStops.forEach((s, i) => {
                 if (!s.coord) return;
-                const latlng = [s.coord.lat, s.coord.lng];
-                points.push(latlng);
-                const icon = L.divIcon({
-                    className: 'route-pin-wrap',
-                    html: `<div class="route-pin">${i + 1}</div>`,
-                    iconSize: [30, 30], iconAnchor: [15, 15]
-                });
-                L.marker(latlng, { icon }).bindTooltip(`${i + 1}. ${s.label}`).addTo(routeLayer);
+                const lngLat = [s.coord.lng, s.coord.lat];
+                points.push(lngLat);
+                const el = document.createElement('div');
+                el.className = 'route-pin';
+                el.textContent = i + 1;
+                el.title = `${i + 1}. ${s.label}`;
+                routeMarkers.push(new maplibregl.Marker({ element: el }).setLngLat(lngLat).addTo(routeMap));
             });
-            if (points.length > 1) L.polyline(points, { color: '#3b82f6', weight: 4, opacity: 0.8, dashArray: '8 8' }).addTo(routeLayer);
-            routeMap.invalidateSize();
-            if (points.length === 1) routeMap.setView(points[0], 15);
-            else if (points.length > 1) routeMap.fitBounds(points, { padding: [40, 40] });
+            if (routeMapLoaded) {
+                routeMap.getSource('route-line').setData({
+                    type: 'Feature', properties: {},
+                    geometry: { type: 'LineString', coordinates: points.length > 1 ? points : [] }
+                });
+            }
+            routeMap.resize();
+            if (points.length === 1) routeMap.jumpTo({ center: points[0], zoom: 15 });
+            else if (points.length > 1) {
+                const bounds = points.reduce((b, p) => b.extend(p), new maplibregl.LngLatBounds(points[0], points[0]));
+                routeMap.fitBounds(bounds, { padding: 50, maxZoom: 16, duration: 0 });
+            }
         }
 
         function renderRouteStops() {
@@ -1452,28 +1477,46 @@
             }
         }
 
-        // 지도에 핀이 꽂힌 모습을 PNG로 저장
+        // 지도에 핀이 꽂힌 모습을 PNG로 저장 (지도 캔버스 + 번호 핀을 직접 합성)
         async function saveRouteImage() {
-            if (!routeMap || typeof html2canvas === 'undefined') return alert('지도 이미지를 만들 수 없습니다. (지도 또는 라이브러리 로드 실패)');
+            if (!routeMap || !routeMapLoaded) return alert('지도가 아직 준비되지 않았습니다. 잠시 후 다시 시도해주세요.');
             if (!routeStops.some(s => s.coord)) return alert('지도에 표시된 핀이 아직 없습니다. 위치 확인이 끝난 뒤 다시 시도해주세요.');
-            const btn = document.getElementById('routeSaveBtn');
-            const label = btn.textContent;
-            btn.disabled = true; btn.textContent = '이미지 생성 중…';
             try {
-                const canvas = await html2canvas(document.getElementById('routeMap'), {
-                    useCORS: true,
-                    backgroundColor: '#ffffff',
-                    scale: 2,
-                    ignoreElements: el => el.classList && el.classList.contains('leaflet-control-zoom') // 확대/축소 버튼만 제외, 저작자 표시는 유지
+                await new Promise(resolve => { routeMap.once('idle', resolve); routeMap.triggerRepaint(); });
+                const src = routeMap.getCanvas();
+                const ratio = src.width / src.clientWidth;
+                const canvas = document.createElement('canvas');
+                canvas.width = src.width; canvas.height = src.height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(src, 0, 0);
+
+                routeStops.forEach((s, i) => {
+                    if (!s.coord) return;
+                    const pt = routeMap.project([s.coord.lng, s.coord.lat]);
+                    const x = pt.x * ratio, y = pt.y * ratio, r = 15 * ratio;
+                    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+                    ctx.fillStyle = '#3b82f6'; ctx.fill();
+                    ctx.lineWidth = 2 * ratio; ctx.strokeStyle = '#fff'; ctx.stroke();
+                    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                    ctx.font = `700 ${13 * ratio}px sans-serif`;
+                    ctx.fillText(String(i + 1), x, y + ratio * 0.5);
                 });
+
+                // 저작자 표시 (라이선스상 유지)
+                const credit = '© OpenFreeMap © OpenMapTiles Data from OpenStreetMap';
+                ctx.font = `${11 * ratio}px sans-serif`;
+                const w = ctx.measureText(credit).width + 12 * ratio;
+                ctx.fillStyle = 'rgba(255,255,255,0.8)';
+                ctx.fillRect(canvas.width - w, canvas.height - 20 * ratio, w, 20 * ratio);
+                ctx.fillStyle = '#374151'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+                ctx.fillText(credit, canvas.width - 6 * ratio, canvas.height - 10 * ratio);
+
                 const a = document.createElement('a');
                 a.href = canvas.toDataURL('image/png');
                 a.download = `${(tripInfo && tripInfo.dest) || '여행'}_${routeDate}_동선.png`;
                 a.click();
             } catch (e) {
-                alert('이미지 저장에 실패했습니다. 지도 타일을 불러온 뒤 다시 시도해주세요.');
-            } finally {
-                btn.disabled = false; btn.textContent = label;
+                alert('이미지 저장에 실패했습니다. 지도를 불러온 뒤 다시 시도해주세요.');
             }
         }
 
