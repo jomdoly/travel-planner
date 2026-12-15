@@ -55,7 +55,9 @@
         #routeMap { height: 340px; border-radius: var(--radius-md, 8px); border: 1px solid var(--border); margin-bottom: 12px; z-index: 0; }
         .route-map-fallback { height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; color: var(--text-muted); font-size: 0.9rem; }
         .route-pin { cursor: pointer; width: 30px; height: 30px; border-radius: 50%; background: var(--primary); color: #fff; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; }
-        .route-actions { display: flex; gap: 10px; justify-content: center; }
+        .route-actions { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
+        .route-actions select { flex: 1; min-width: 0; height: 48px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-md); background: #f9fafb; font: inherit; font-size: 0.95rem; }
+        .route-actions .route-act-btn { flex: none; }
         .route-act-btn { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg-surface); color: var(--text-main); cursor: pointer; transition: all 0.2s; }
         .route-act-btn:hover { background: #f3f4f6; }
         .route-act-btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
@@ -134,9 +136,11 @@
         
         .activity-item { 
             background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); 
-            padding: 6px 8px; cursor: grab; box-shadow: var(--shadow-sm); 
+            cursor: grab; box-shadow: var(--shadow-sm); 
             position: relative; transition: box-shadow 0.1s; 
-            display: flex; flex-direction: column; gap: 4px;
+            /* 좌측 분류 아이콘 / 우측 (시간·메모·링크) + 일정 이름. 이름은 카드 높이만큼 여러 줄로 표시 */
+            display: grid; grid-template-columns: 22px minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 6px; row-gap: 2px;
+            padding: 5px 8px 8px;
         }
         .activity-item:active { cursor: grabbing; box-shadow: var(--shadow-md); z-index: 30 !important; }
         
@@ -146,27 +150,30 @@
 
         /* 30분 일정은 한 줄 카드로 표시해 타이틀이 잘리지 않도록 한다. */
         .time-slot .activity-item.compact-activity { min-height: 28px; padding: 2px 4px; display: block; }
-        .compact-activity .activity-header { height: 0; }
-        .compact-activity .activity-icons-left { display: none; }
+        .compact-activity .activity-type, .compact-activity .activity-icons-left { display: none; }
         .compact-activity .activity-body { position: absolute; top: 2px; left: 6px; right: 6px; height: 20px; align-items: center; }
-        .compact-activity .activity-title { font-size: 0.78rem; line-height: 18px; }
+        .compact-activity .activity-title { display: block; white-space: nowrap; font-size: 0.78rem; line-height: 18px; }
         .compact-activity .resizer { height: 5px; padding-bottom: 0; }
         .compact-activity .resizer::after { width: 20px; height: 3px; }
 
         .day-note-input { width: 100%; margin-top: 8px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 6px; background: #f8fafc; color: var(--text-main); font: inherit; font-size: 0.82rem; font-weight: 400; }
         .day-note-input:focus { outline: none; border-color: var(--primary); background: #fff; }
         
-        .activity-header { display: flex; justify-content: space-between; align-items: center; width: 100%; }
-        .activity-icons-left { display: flex; align-items: center; gap: 6px; }
-        .activity-body { width: 100%; overflow: hidden; display: flex; align-items: flex-start; flex: 1; }
+        .activity-icons-left { display: flex; align-items: center; gap: 6px; grid-column: 2; grid-row: 1; min-height: 14px; line-height: 14px; }
+        .activity-icons-left .ico { width: 12px; height: 12px; vertical-align: 0; }
+        .activity-body { grid-column: 2; grid-row: 2; min-height: 0; width: 100%; overflow: hidden; display: flex; align-items: flex-start; }
+        .activity-item.no-meta .activity-body { grid-row: 1 / span 2; }
         
-        .activity-type { font-size: 0.85rem; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0; }
-        .activity-title { font-weight: 600; color: var(--text-main); font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+        .activity-type { grid-column: 1; grid-row: 1 / span 2; align-self: start; font-size: 0.85rem; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0; }
+        .activity-title { font-weight: 600; color: var(--text-main); font-size: 0.9rem; line-height: 16px; width: 100%; overflow: hidden; text-overflow: ellipsis; overflow-wrap: anywhere;
+            /* 시간표 카드: 높이로 계산한 줄 수(--title-lines)만큼 표시하고 넘치면 … 처리 */
+            display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--title-lines, 2); }
+        #unassigned-list .activity-title { display: block; -webkit-line-clamp: unset; } /* 대기열 카드는 이름 전체 표시 */
         .activity-link { font-size: 1rem; text-decoration: none; display: inline-flex; align-items: center; flex-shrink: 0; transition: transform 0.2s; cursor: pointer; }
         .activity-link:hover { transform: scale(1.2); }
         
         .activity-icons-left { min-width: 0; flex: 1 1 auto; }
-        .activity-info { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+        .activity-info { font-size: 0.7rem; line-height: 14px; color: var(--text-muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
         .activity-info-inline { flex-shrink: 0; margin-right: 4px; width: auto; font-size: 0.7rem; color: var(--text-muted); font-weight: 600; line-height: 18px; }
         .activity-memo-icon { font-size: 0.8rem; cursor: help; flex-shrink: 0; }
         .form-group textarea { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-md); font-size: 0.95rem; font-family: inherit; background-color: #f9fafb; resize: vertical; min-height: 64px; }
@@ -386,22 +393,19 @@
     <div id="routeModal" class="modal-overlay" style="display: none;" onclick="if (event.target === this) closeRouteModal()">
         <div class="modal-content" style="max-width: 720px;">
             <h2 id="routeTitle" style="font-size: 1.25rem; margin-bottom: 14px;"></h2>
-            <div id="routeMap"></div>
-            <ol id="routeStops"></ol>
-            <div class="form-group">
-                <label>구글 지도 이동수단 <small style="font-weight:400;color:var(--text-muted)">(한국은 자동차 길찾기 미지원)</small></label>
-                <select id="routeTravelMode">
+            <div class="route-actions">
+                <select id="routeTravelMode" title="구글 지도 길찾기 이동수단 (한국은 자동차 길찾기 미지원)" aria-label="구글 지도 이동수단">
                     <option value="transit">대중교통</option>
                     <option value="walking">도보</option>
-                    <option value="driving">자동차</option>
+                    <option value="driving">자동차 (한국 미지원)</option>
                     <option value="bicycling">자전거</option>
                 </select>
-            </div>
-            <div class="route-actions">
                 <button type="button" class="route-act-btn primary" onclick="openRouteInGoogle()" title="구글 지도에서 길찾기 열기" aria-label="구글 지도에서 길찾기 열기"><i class="ico-slot" data-icon="route"></i></button>
                 <button type="button" class="route-act-btn" id="routeSaveBtn" onclick="saveRouteImage()" title="지도 이미지 저장 (PNG)" aria-label="지도 이미지 저장"><i class="ico-slot" data-icon="download"></i></button>
                 <button type="button" class="route-act-btn" onclick="closeRouteModal()" title="닫기" aria-label="닫기"><i class="ico-slot" data-icon="close"></i></button>
             </div>
+            <div id="routeMap"></div>
+            <ol id="routeStops"></ol>
         </div>
     </div>
 
@@ -1382,6 +1386,11 @@
             });
         }
 
+        // 카드 높이에서 이름이 들어갈 수 있는 줄 수: 높이 - (테두리+상하 패딩 15px) - (시간 줄 14px + 간격 2px), 줄 높이 16px
+        function getTitleLines(height) {
+            return Math.max(1, Math.floor((height - 31) / 16));
+        }
+
         function createActivityElement(act) {
             const div = document.createElement('div');
             const isCompact = (act.height || 64) <= 32;
@@ -1390,21 +1399,15 @@
             const infoText = timeText;
             div.className = `activity-item type-${act.type}${isCompact ? ' compact-activity' : ''}`; div.id = act.id; div.draggable = !readOnly; div.ondragstart = drag;
 
-            let html = `
-                <div class="activity-header">
-                    <div class="activity-icons-left">
-                        <span class="activity-type">${icon(ICONS[act.type] ? act.type : 'pin', TYPE_COLORS[act.type])}</span>
-                        ${infoText ? `<span class="activity-info">${escapeHtml(infoText)}</span>` : ''}
-                        ${act.memo ? `<span class="activity-memo-icon" title="${escapeHtml(act.memo)}">${icon('note', '#6b7280')}</span>` : ''}`;
-            
             const linkHref = safeUrl(act.url || '');
-            if (linkHref) {
-                html += `<a data-html2canvas-ignore href="${escapeHtml(linkHref)}" target="_blank" rel="noopener noreferrer" class="activity-link" title="지도에서 보기">${icon('pin')}</a>`;
-            }
-            
-            html += `
-                    </div>
-                </div>
+            const metaHtml = (infoText ? `<span class="activity-info">${escapeHtml(infoText)}</span>` : '')
+                + (act.memo ? `<span class="activity-memo-icon" title="${escapeHtml(act.memo)}">${icon('note', '#6b7280')}</span>` : '')
+                + (linkHref ? `<a data-html2canvas-ignore href="${escapeHtml(linkHref)}" target="_blank" rel="noopener noreferrer" class="activity-link" title="지도에서 보기">${icon('pin')}</a>` : '');
+            if (!metaHtml) div.classList.add('no-meta');
+
+            const html = `
+                <span class="activity-type">${icon(ICONS[act.type] ? act.type : 'pin', TYPE_COLORS[act.type])}</span>
+                ${metaHtml ? `<div class="activity-icons-left">${metaHtml}</div>` : ''}
                 <div class="activity-body">
                     ${isCompact && timeText ? `<span class="activity-info-inline">${escapeHtml(timeText)}</span>` : ''}
                     <span class="activity-title" title="${escapeHtml(act.title)}">${escapeHtml(act.title)}</span>
@@ -1415,6 +1418,7 @@
             div.innerHTML = html;
 
             div.style.height = (act.height || 64) + 'px';
+            if (!isCompact) div.style.setProperty('--title-lines', String(getTitleLines(act.height || 64)));
             div.title = [act.title, timeText, act.memo].filter(Boolean).join('\n');
 
             if (readOnly) div.addEventListener('click', e => { if (!e.target.closest('a')) openDetailModal(act.id); });
@@ -1437,6 +1441,7 @@
                     const currentY = moveEvent.type.includes('touch') ? moveEvent.touches[0].clientY : moveEvent.clientY;
                     const newHeight = startHeight + (currentY - startY);
                     div.style.height = newHeight + 'px';
+                    if (newHeight > 32) div.style.setProperty('--title-lines', String(getTitleLines(newHeight))); // 늘리는 동안 보이는 줄 수도 갱신
                 }
 
                 function onEnd() {
