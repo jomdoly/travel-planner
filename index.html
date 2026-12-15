@@ -1613,6 +1613,9 @@
             document.getElementById('routeModal').style.display = 'flex';
             initRouteMap();
             renderRouteStops();
+            // 팝업을 열 때마다 일정 목록과 팝업 본문 스크롤을 맨 위로 (모달이 표시된 뒤에 설정해야 적용됨)
+            document.getElementById('routeStops').scrollTop = 0;
+            document.querySelector('#routeModal .modal-content').scrollTop = 0;
             drawRouteMap(true);
             resolveRouteStops();
         }
