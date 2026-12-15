@@ -379,6 +379,15 @@
         </div>
     </div>
 
+    <div id="routeImageModal" class="modal-overlay" style="display: none; z-index: 1100;" onclick="if (event.target === this) closeRouteImagePreview()">
+        <div class="modal-content" style="max-width: 560px; text-align: center;">
+            <h2 style="font-size: 1.15rem; margin-bottom: 12px;">동선 지도 이미지</h2>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin: 0 0 12px;">이미지를 길게 눌러 <b>'사진에 추가'</b>를 선택하면 저장됩니다.</p>
+            <img id="routeImagePreview" alt="동선 지도" style="width: 100%; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 14px; -webkit-touch-callout: default;">
+            <button class="primary-btn" onclick="closeRouteImagePreview()">닫기</button>
+        </div>
+    </div>
+
     <div id="periodModal" class="modal-overlay" style="display: none;">
         <div class="modal-content">
             <h2>여행 정보 수정</h2>
@@ -1511,13 +1520,48 @@
                 ctx.fillStyle = '#374151'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
                 ctx.fillText(credit, canvas.width - 6 * ratio, canvas.height - 10 * ratio);
 
-                const a = document.createElement('a');
-                a.href = canvas.toDataURL('image/png');
-                a.download = `${(tripInfo && tripInfo.dest) || '여행'}_${routeDate}_동선.png`;
-                a.click();
+                const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                if (!blob) throw new Error('toBlob failed');
+                await deliverRouteImage(blob, `${(tripInfo && tripInfo.dest) || '여행'}_${routeDate}_동선.png`);
             } catch (e) {
                 alert('이미지 저장에 실패했습니다. 지도를 불러온 뒤 다시 시도해주세요.');
             }
+        }
+
+        // iOS Safari는 a[download]가 동작하지 않는다 → 공유 시트(사진 저장) 또는 길게 눌러 저장 미리보기로 대체
+        async function deliverRouteImage(blob, filename) {
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            if (isIOS) {
+                const file = new File([blob], filename, { type: 'image/png' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                        await navigator.share({ files: [file], title: filename });
+                        return;
+                    } catch (e) {
+                        if (e && e.name === 'AbortError') return; // 사용자가 공유 시트를 닫음
+                        // 그 외(제스처 만료 등)는 미리보기로 대체
+                    }
+                }
+                showRouteImagePreview(blob);
+                return;
+            }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = filename;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 10000);
+        }
+
+        function showRouteImagePreview(blob) {
+            const img = document.getElementById('routeImagePreview');
+            if (img.dataset.url) URL.revokeObjectURL(img.dataset.url);
+            img.dataset.url = URL.createObjectURL(blob);
+            img.src = img.dataset.url;
+            document.getElementById('routeImageModal').style.display = 'flex';
+        }
+
+        function closeRouteImagePreview() {
+            document.getElementById('routeImageModal').style.display = 'none';
         }
 
         // 구글 지도 길찾기 열기 (출발 + 경유 최대 9 + 도착)
