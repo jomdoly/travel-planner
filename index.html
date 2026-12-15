@@ -1368,9 +1368,9 @@
             }
             if (!routeMap) {
                 routeMap = L.map(mapEl, { zoomControl: true });
-                L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png', {
-                    subdomains: 'abcd', maxZoom: 19, crossOrigin: true, // 이미지 저장(html2canvas)용
-                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &copy; <a href="https://carto.com/attribution" target="_blank" rel="noopener">CARTO</a>'
+                L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+                    maxZoom: 18, crossOrigin: true, // 이미지 저장(html2canvas)용. Esri 타일은 키/Referer 없이 file:// 에서도 동작
+                    attribution: 'Tiles &copy; Esri, HERE, Garmin, OpenStreetMap contributors'
                 }).addTo(routeMap);
                 routeLayer = L.layerGroup().addTo(routeMap);
                 routeMap.setView([37.5665, 126.9780], 11);
