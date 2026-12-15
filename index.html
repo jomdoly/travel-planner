@@ -61,6 +61,23 @@
         .route-act-btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
         .route-act-btn.primary:hover { background: var(--primary-hover); }
         .route-act-btn .ico { width: 22px; height: 22px; vertical-align: 0; }
+
+        /* 같은 시간대 중복 배치 뱃지 / 배치 모달 */
+        .activity-item.has-overlap { border-color: #38bdf8; }
+        .has-overlap .activity-body { padding-right: 38px; }
+        .compact-activity.has-overlap .activity-body { right: 42px; padding-right: 0; }
+        .overlap-badge { position: absolute; top: 2px; right: 2px; z-index: 25; display: inline-flex; align-items: center; gap: 3px; height: 20px; padding: 0 7px; border: none; border-radius: 10px; background: #0284c7; color: #fff; font: 700 0.72rem/1 inherit; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+        .overlap-badge:hover { background: #0369a1; }
+        .overlap-badge .ico { width: 12px; height: 12px; vertical-align: 0; }
+        .overlap-list { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+        .overlap-list button { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-md); background: #f9fafb; font: inherit; cursor: pointer; color: var(--text-main); }
+        .overlap-list button:hover { border-color: var(--primary); background: #eff6ff; }
+        .overlap-list .ol-body { display: flex; flex-direction: column; min-width: 0; word-break: break-word; }
+        .overlap-list .ol-body small { color: var(--text-muted); }
+        .overlap-list .ol-edit { margin-left: auto; flex: none; color: var(--primary); display: inline-flex; }
+        .place-conflict { margin-bottom: 18px; padding: 12px; border: 1px solid #fcd34d; border-radius: var(--radius-md); background: #fffbeb; font-size: 0.88rem; }
+        .place-conflict .msg { margin-bottom: 8px; color: #92400e; word-break: break-word; }
+        .place-conflict label { display: flex; align-items: center; gap: 8px; padding: 4px 0; cursor: pointer; }
         #routeStops { list-style: none; margin: 0 0 14px; padding: 0; max-height: 180px; overflow-y: auto; }
         .route-stop { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); }
         .route-stop-num { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
@@ -314,6 +331,7 @@
     </div>
 
     <div id="cardMenu" class="card-menu" data-html2canvas-ignore role="menu">
+        <button type="button" role="menuitem" id="cardMenuPlace" onclick="cardMenuAction('place')"><i class="ico-slot" data-icon="calendar"></i>일정 배치</button>
         <button type="button" role="menuitem" onclick="cardMenuAction('edit')"><i class="ico-slot" data-icon="pencil"></i>수정</button>
         <button type="button" role="menuitem" onclick="cardMenuAction('duplicate')"><i class="ico-slot" data-icon="copy"></i>복제</button>
         <button type="button" role="menuitem" class="danger" onclick="cardMenuAction('delete')"><i class="ico-slot" data-icon="trash"></i>삭제</button>
@@ -393,6 +411,38 @@
             <p style="font-size: 0.9rem; color: var(--text-muted); margin: 0 0 12px;">이미지를 길게 눌러 <b>'사진에 추가'</b>를 선택하면 저장됩니다.</p>
             <img id="routeImagePreview" alt="동선 지도" style="width: 100%; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 14px; -webkit-touch-callout: default;">
             <button class="primary-btn" onclick="closeRouteImagePreview()">닫기</button>
+        </div>
+    </div>
+
+    <div id="placeModal" class="modal-overlay" style="display: none;" onclick="if (event.target === this) closePlaceModal()">
+        <div class="modal-content" style="max-width: 380px;">
+            <h2 id="placeHeading" style="font-size: 1.25rem; margin-bottom: 6px;">일정 배치</h2>
+            <p id="placeActTitle" class="muted-text" style="text-align: center; margin: 0 0 18px; word-break: break-word;"></p>
+            <div class="form-group">
+                <label for="placeDay">날짜</label>
+                <select id="placeDay" onchange="updatePlaceConflict()"></select>
+            </div>
+            <div class="form-group">
+                <label for="placeTime">시작 시간</label>
+                <select id="placeTime" onchange="updatePlaceConflict()"></select>
+            </div>
+            <div id="placeConflict" class="place-conflict" style="display: none;">
+                <div class="msg" id="placeConflictMsg"></div>
+                <label><input type="radio" name="placeConflictMode" value="skip" checked onchange="updatePlaceConflict()"><span id="placeSkipLabel">배치 안함</span></label>
+                <label><input type="radio" name="placeConflictMode" value="overlap" onchange="updatePlaceConflict()"><span>기존 일정과 중복 배치</span></label>
+            </div>
+            <button class="primary-btn" id="placeConfirmBtn" onclick="confirmPlace()">배치하기</button>
+            <button class="primary-btn" id="placeQueueBtn" style="margin-top: 8px; display: none; background: #6366f1;" onclick="moveToQueue()">배치 대기열로 보내기</button>
+            <button class="primary-btn" style="margin-top: 8px; background: var(--text-muted);" onclick="closePlaceModal()">취소</button>
+        </div>
+    </div>
+
+    <div id="overlapModal" class="modal-overlay" style="display: none;" onclick="if (event.target === this) closeOverlapModal()">
+        <div class="modal-content" style="max-width: 400px;">
+            <h2 style="font-size: 1.25rem; margin-bottom: 6px;">같은 시간대 일정</h2>
+            <p id="overlapDesc" class="muted-text" style="text-align: center; margin: 0 0 16px;"></p>
+            <ul id="overlapList" class="overlap-list"></ul>
+            <button class="primary-btn" style="background: var(--text-muted);" onclick="closeOverlapModal()">닫기</button>
         </div>
     </div>
 
@@ -552,6 +602,7 @@
             note: "<path d=\"M4 5h16v10H10l-4 4v-4H4z\"/>",
             route: "<circle cx=\"6\" cy=\"19\" r=\"2\"/><circle cx=\"18\" cy=\"5\" r=\"2\"/><path d=\"M8 19h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6\"/>",
             close: "<path d=\"M6 6l12 12M18 6 6 18\"/>",
+            layers: "<path d=\"M12 3 3 8l9 5 9-5z\"/><path d=\"m3 13 9 5 9-5\"/>",
             undo: "<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10a6 6 0 0 1 0 12h-3\"/>",
             redo: "<path d=\"m15 14 5-5-5-5\"/><path d=\"M20 9H10a6 6 0 0 0 0 12h3\"/>",
             calendar: "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>",
@@ -600,7 +651,7 @@
             div.addEventListener('pointerdown', e => {
                 lastPointerType = e.pointerType;
                 if (e.pointerType === 'mouse' && e.button !== 0) return;
-                if (e.target.closest('a, .resizer')) return;
+                if (e.target.closest('a, .resizer, .overlap-badge')) return;
                 cancel();
                 sx = e.clientX; sy = e.clientY;
                 timer = setTimeout(() => { timer = null; openCardMenu(act.id, div, sx, sy); }, LONG_PRESS_MS);
@@ -631,6 +682,9 @@
             cardEl.classList.add('menu-open');
 
             const menu = document.getElementById('cardMenu');
+            const menuAct = activities.find(a => a.id === id);
+            const inQueue = !!menuAct && !(menuAct.assignedDate && menuAct.assignedHour !== null && menuAct.assignedHour !== undefined);
+            document.getElementById('cardMenuPlace').style.display = inQueue ? '' : 'none'; // 배치 대기열 카드만
             menu.style.display = 'flex';
             const r = cardEl.getBoundingClientRect();
             if (byKeyboard) { x = r.left + 16; y = r.bottom - 8; }
@@ -640,7 +694,7 @@
             if (top + h > window.innerHeight - 8) top = Math.max(8, y - h - 14);
             menu.style.left = left + 'px';
             menu.style.top = top + 'px';
-            if (byKeyboard) menu.querySelector('button').focus({ preventScroll: true });
+            if (byKeyboard) Array.from(menu.querySelectorAll('button')).find(b => b.style.display !== 'none').focus({ preventScroll: true });
         }
 
         function closeCardMenu() {
@@ -655,9 +709,161 @@
             const id = cardMenuActId;
             closeCardMenu();
             if (!id) return;
-            if (action === 'edit') openEditModal(id);
+            if (action === 'place') openPlaceModal(id);
+            else if (action === 'edit') openEditModal(id);
             else if (action === 'duplicate') duplicateActivity(id);
             else if (action === 'delete') deleteActivity(id);
+        }
+
+        // ===== 일정 배치 / 시간 변경 (날짜·시간 선택, 겹침 시 선택) =====
+        let placingActId = null;
+
+        function isPlacedAct(a) {
+            return !!(a.assignedDate && a.assignedHour !== null && a.assignedHour !== undefined);
+        }
+
+        // 하루 일정 순서: 시작 시간 빠른 순, 같으면 먼저 배치한 순(placedAt), 그래도 같으면 생성 순
+        function compareDailyOrder(a, b) {
+            return (Number(a.assignedHour) || 0) - (Number(b.assignedHour) || 0)
+                || (a.placedAt || 0) - (b.placedAt || 0)
+                || activities.indexOf(a) - activities.indexOf(b);
+        }
+
+        function actsOverlap(a, b) {
+            const as = Number(a.assignedHour), bs = Number(b.assignedHour);
+            return as < bs + getDuration(b) && bs < as + getDuration(a);
+        }
+
+        // act를 date/hour에 놓았을 때 시간이 겹치는 다른 일정들
+        function findConflicts(act, date, hour) {
+            const probe = { assignedHour: hour, height: act.height };
+            return activities.filter(b => b.id !== act.id && isPlacedAct(b) && b.assignedDate === date && actsOverlap(probe, b));
+        }
+
+        function openPlaceModal(id) {
+            if (readOnly || !tripInfo) return;
+            const act = activities.find(a => a.id === id);
+            if (!act) return;
+            placingActId = id;
+            const moving = isPlacedAct(act);
+            document.getElementById('placeHeading').textContent = moving ? '일정 시간 변경' : '일정 배치';
+            document.getElementById('placeActTitle').textContent = act.title;
+            document.getElementById('placeConfirmBtn').textContent = moving ? '변경하기' : '배치하기';
+            document.getElementById('placeQueueBtn').style.display = moving ? '' : 'none';
+            document.getElementById('placeSkipLabel').textContent = moving ? '변경 안함 (현재 위치 유지)' : '배치 안함';
+
+            const dates = getDates(tripInfo.start, tripInfo.end);
+            const daySel = document.getElementById('placeDay');
+            daySel.innerHTML = dates.map((d, i) =>
+                `<option value="${d}">Day ${i + 1} · ${d.slice(5).replace('-', '/')} (${getWeekday(d)})</option>`).join('');
+
+            const timeSel = document.getElementById('placeTime');
+            let opts = '';
+            for (let h = 6; h <= 24; h += 0.5) opts += `<option value="${h}">${formatHour(h)}</option>`;
+            timeSel.innerHTML = opts;
+
+            daySel.value = (moving && dates.includes(act.assignedDate)) ? act.assignedDate : dates[0];
+            timeSel.value = String(moving ? act.assignedHour : 9);
+            if (!timeSel.value) timeSel.value = '9'; // 30분 단위가 아닌 값 방어
+            document.querySelector('input[name="placeConflictMode"][value="skip"]').checked = true;
+
+            document.getElementById('placeModal').style.display = 'flex';
+            updatePlaceConflict();
+        }
+
+        function closePlaceModal() {
+            document.getElementById('placeModal').style.display = 'none';
+            placingActId = null;
+        }
+
+        // 선택한 날짜/시간에 이미 일정이 있으면 안내와 선택지를 보여준다.
+        function updatePlaceConflict() {
+            const act = activities.find(a => a.id === placingActId);
+            if (!act) return;
+            const date = document.getElementById('placeDay').value;
+            const hour = parseFloat(document.getElementById('placeTime').value);
+            const conflicts = findConflicts(act, date, hour);
+            const box = document.getElementById('placeConflict');
+            const moving = isPlacedAct(act);
+            const btn = document.getElementById('placeConfirmBtn');
+            if (!conflicts.length) {
+                box.style.display = 'none';
+                btn.textContent = moving ? '변경하기' : '배치하기';
+                return;
+            }
+            const names = conflicts.map(b => `${b.title} (${formatHour(b.assignedHour)}~${formatHour(b.assignedHour + getDuration(b))})`).join(', ');
+            document.getElementById('placeConflictMsg').textContent = `이 시간대에 이미 일정 ${conflicts.length}개가 있습니다: ${names}`;
+            box.style.display = '';
+            const mode = document.querySelector('input[name="placeConflictMode"]:checked').value;
+            btn.textContent = mode === 'skip' ? (moving ? '변경하지 않고 닫기' : '배치하지 않고 닫기') : (moving ? '중복으로 변경하기' : '중복으로 배치하기');
+        }
+
+        function confirmPlace() {
+            if (readOnly) return;
+            const act = activities.find(a => a.id === placingActId);
+            if (!act) return closePlaceModal();
+            const date = document.getElementById('placeDay').value;
+            const hour = parseFloat(document.getElementById('placeTime').value);
+            if (!date || isNaN(hour)) return;
+
+            const conflicts = findConflicts(act, date, hour);
+            if (conflicts.length && document.querySelector('input[name="placeConflictMode"]:checked').value === 'skip') {
+                return closePlaceModal(); // 배치 안함 / 변경 안함
+            }
+            if (isPlacedAct(act) && act.assignedDate === date && Number(act.assignedHour) === hour && !conflicts.length) {
+                return closePlaceModal(); // 변경 사항 없음
+            }
+
+            snapshot();
+            const oldDate = act.assignedDate;
+            act.assignedDate = date;
+            act.assignedHour = hour;
+            act.placedAt = Date.now(); // 같은 시작 시간일 때 동선 순서(먼저 배치한 순)
+            act.overlap = conflicts.length > 0; // true면 겹침을 허용한 배치 → resolveOverlaps가 밀어내지 않음
+            resolveOverlaps(date);
+            if (oldDate && oldDate !== date) resolveOverlaps(oldDate);
+            localStorage.setItem('activities', JSON.stringify(activities));
+            renderActivities();
+            closePlaceModal();
+        }
+
+        function moveToQueue() {
+            if (readOnly) return;
+            const act = activities.find(a => a.id === placingActId);
+            if (!act) return closePlaceModal();
+            snapshot();
+            const oldDate = act.assignedDate;
+            act.assignedDate = null; act.assignedHour = null; act.overlap = false;
+            if (oldDate) resolveOverlaps(oldDate);
+            localStorage.setItem('activities', JSON.stringify(activities));
+            renderActivities();
+            closePlaceModal();
+        }
+
+        // ===== 겹침 뱃지 → 같은 시간대 일정 목록 → 선택 일정의 날짜/시간 수정 =====
+        function openOverlapModal(actId) {
+            const info = computeOverlapLayout().get(actId);
+            if (!info || info.group.length < 2) return;
+            const list = info.group.map(id => activities.find(a => a.id === id)).filter(Boolean);
+            document.getElementById('overlapDesc').textContent = readOnly
+                ? '일정을 누르면 상세 내용을 볼 수 있습니다.'
+                : '수정할 일정을 선택하면 날짜와 시간을 바꿀 수 있습니다.';
+            document.getElementById('overlapList').innerHTML = list.map(a => `
+                <li><button type="button" data-id="${escapeHtml(a.id)}">
+                    ${icon(ICONS[a.type] ? a.type : 'pin', TYPE_COLORS[a.type])}
+                    <span class="ol-body"><b>${escapeHtml(a.title)}</b><small>${escapeHtml(a.assignedDate)} (${getWeekday(a.assignedDate)}) ${formatHour(a.assignedHour)}~${formatHour(a.assignedHour + getDuration(a))}</small></span>
+                    ${readOnly ? '' : `<span class="ol-edit">${icon('pencil')}</span>`}
+                </button></li>`).join('');
+            document.querySelectorAll('#overlapList button').forEach(btn => { btn.onclick = () => pickOverlapAct(btn.dataset.id); });
+            document.getElementById('overlapModal').style.display = 'flex';
+        }
+
+        function closeOverlapModal() { document.getElementById('overlapModal').style.display = 'none'; }
+
+        function pickOverlapAct(id) {
+            closeOverlapModal();
+            if (readOnly) openDetailModal(id);
+            else openPlaceModal(id);
         }
 
         document.addEventListener('pointerdown', e => { if (cardMenuActId && !e.target.closest('#cardMenu')) closeCardMenu(); });
@@ -893,7 +1099,7 @@
             const src = activities.find(a => a.id === id);
             if (!src) return;
             snapshot();
-            const copy = { ...src, id: 'act-' + Date.now() + '-' + Math.floor(Math.random() * 1000), assignedDate: null, assignedHour: null };
+            const copy = { ...src, id: 'act-' + Date.now() + '-' + Math.floor(Math.random() * 1000), assignedDate: null, assignedHour: null, overlap: false };
             activities.push(copy);
             localStorage.setItem('activities', JSON.stringify(activities));
             renderActivities();
@@ -934,7 +1140,7 @@
             activities.forEach(a => {
                 if (!a.assignedDate) return;
                 const nd = mapDate(a.assignedDate);
-                if (nd === null) { a.assignedDate = null; a.assignedHour = null; }
+                if (nd === null) { a.assignedDate = null; a.assignedHour = null; a.overlap = false; }
                 else a.assignedDate = nd;
             });
             const newNotes = {};
@@ -1148,7 +1354,11 @@
         }
 
         function resolveOverlaps(date) {
-            const dailyActs = activities.filter(a => a.assignedDate === date && a.assignedHour !== null);
+            const placed = activities.filter(a => a.assignedDate === date && a.assignedHour !== null && a.assignedHour !== undefined);
+            // 겹침 허용(overlap) 표시된 일정이 더 이상 아무 일정과도 겹치지 않으면 표시를 해제한다.
+            placed.forEach(a => { if (a.overlap && !placed.some(b => b !== a && actsOverlap(a, b))) a.overlap = false; });
+            // 겹침 허용 일정은 사용자가 의도한 배치이므로 밀어내지 않고, 다른 일정을 밀어내는 기준에서도 제외한다.
+            const dailyActs = placed.filter(a => !a.overlap);
             dailyActs.sort((a, b) => a.assignedHour - b.assignedHour);
             
             let nextAvailableHour = 6.0;
@@ -1273,11 +1483,43 @@
             return div;
         }
 
+        // 일정별로 시간이 겹치는 일정 그룹(자기 자신 포함)을 계산한다.
+        function computeOverlapLayout() {
+            const info = new Map();
+            const byDate = {};
+            activities.forEach(a => { if (isPlacedAct(a)) (byDate[a.assignedDate] = byDate[a.assignedDate] || []).push(a); });
+            Object.values(byDate).forEach(list => {
+                list.sort((a, b) => a.assignedHour - b.assignedHour);
+                list.forEach(a => info.set(a.id, {
+                    group: list.filter(b => b === a || actsOverlap(a, b)).map(b => b.id)
+                }));
+            });
+            return info;
+        }
+
+        // 겹치는 카드는 폭을 나누지 않고 그대로 두고 겹침 뱃지만 단다. (뱃지로 같은 시간대 일정 목록을 연다)
+        function decorateOverlap(el, info) {
+            if (!info) return;
+            if (info.group.length > 1) {
+                el.classList.add('has-overlap');
+                const badge = document.createElement('button');
+                badge.type = 'button';
+                badge.className = 'overlap-badge';
+                badge.title = `같은 시간대에 일정 ${info.group.length}개 — 눌러서 확인${readOnly ? '' : '/수정'}`;
+                badge.setAttribute('aria-label', badge.title);
+                badge.innerHTML = icon('layers', '#ffffff') + info.group.length;
+                badge.addEventListener('click', e => { e.stopPropagation(); openOverlapModal(el.id); });
+                badge.addEventListener('dblclick', e => e.stopPropagation());
+                el.appendChild(badge);
+            }
+        }
+
         function renderActivities() {
             const unassignedList = document.getElementById('unassigned-list');
             Array.from(unassignedList.children).forEach(child => { if (child.tagName !== 'H4') child.remove(); });
             document.querySelectorAll('.time-slot .activity-item').forEach(el => el.remove());
 
+            const overlapInfo = computeOverlapLayout();
             activities.forEach(act => {
                 const el = createActivityElement(act);
                 if (act.assignedDate && act.assignedHour !== null) {
@@ -1287,6 +1529,7 @@
                     const slot = document.querySelector(`.time-slot[data-date="${act.assignedDate}"][data-hour="${slotHour}"]`);
                     if (slot) {
                         el.style.top = (fraction * 72 + 4) + 'px';
+                        decorateOverlap(el, overlapInfo.get(act.id));
                         slot.appendChild(el);
                     } else {
                         unassignedList.appendChild(el);
@@ -1310,10 +1553,12 @@
             const actIndex = activities.findIndex(a => a.id === dataId);
             if (actIndex > -1) {
                 snapshot();
+                activities[actIndex].overlap = false; // 드래그 배치는 기존처럼 겹치면 밀어내기
                 const dropTarget = ev.currentTarget;
                 if (dropTarget.classList.contains('time-slot')) {
                     activities[actIndex].assignedDate = dropTarget.dataset.date;
                     activities[actIndex].assignedHour = parseFloat(dropTarget.dataset.hour);
+                    activities[actIndex].placedAt = Date.now();
                     
                     resolveOverlaps(dropTarget.dataset.date);
                 } else if (dropTarget.id === 'unassigned-list') {
@@ -1339,7 +1584,7 @@
             const dailyActs = activities.filter(act => act.assignedDate === targetDate);
             if (dailyActs.length === 0) return alert('이 날짜에 배치된 일정이 없습니다. 일정을 먼저 배치해주세요!');
 
-            dailyActs.sort((a, b) => (Number(a.assignedHour) || 0) - (Number(b.assignedHour) || 0));
+            dailyActs.sort(compareDailyOrder);
 
             const validRouteActs = dailyActs.filter(act =>
                 (act.mapName && act.mapName.trim() !== '') ||
@@ -1713,7 +1958,7 @@
                 if (dayNotes[date]) mdText += `**메모:** ${dayNotes[date]}\n\n`;
                 
                 const dailyActs = activities.filter(act => act.assignedDate === date);
-                dailyActs.sort((a, b) => a.assignedHour - b.assignedHour);
+                dailyActs.sort(compareDailyOrder);
                 
                 if (dailyActs.length === 0) {
                     mdText += `> 배치된 일정이 없습니다.\n\n`;
