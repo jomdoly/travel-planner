@@ -55,6 +55,12 @@
         #routeMap { height: 340px; border-radius: var(--radius-md, 8px); border: 1px solid var(--border); margin-bottom: 12px; z-index: 0; }
         .route-map-fallback { height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; color: var(--text-muted); font-size: 0.9rem; }
         .route-pin { cursor: pointer; width: 30px; height: 30px; border-radius: 50%; background: var(--primary); color: #fff; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; }
+        .route-actions { display: flex; gap: 10px; justify-content: center; }
+        .route-act-btn { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg-surface); color: var(--text-main); cursor: pointer; transition: all 0.2s; }
+        .route-act-btn:hover { background: #f3f4f6; }
+        .route-act-btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+        .route-act-btn.primary:hover { background: var(--primary-hover); }
+        .route-act-btn .ico { width: 22px; height: 22px; vertical-align: 0; }
         #routeStops { list-style: none; margin: 0 0 14px; padding: 0; max-height: 180px; overflow-y: auto; }
         .route-stop { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); }
         .route-stop-num { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
@@ -365,7 +371,7 @@
             <div id="routeMap"></div>
             <ol id="routeStops"></ol>
             <div class="form-group">
-                <label>구글 지도 이동수단 (한국은 자동차 길찾기 미지원)</label>
+                <label>구글 지도 이동수단 <small style="font-weight:400;color:var(--text-muted)">(한국은 자동차 길찾기 미지원)</small></label>
                 <select id="routeTravelMode">
                     <option value="transit">대중교통</option>
                     <option value="walking">도보</option>
@@ -373,9 +379,11 @@
                     <option value="bicycling">자전거</option>
                 </select>
             </div>
-            <button class="primary-btn" onclick="openRouteInGoogle()">구글 지도에서 길찾기 열기</button>
-            <button class="primary-btn" id="routeSaveBtn" style="margin-top: 8px;" onclick="saveRouteImage()">지도 이미지 저장 (PNG)</button>
-            <button class="primary-btn" style="margin-top: 8px; background: var(--text-muted);" onclick="closeRouteModal()">닫기</button>
+            <div class="route-actions">
+                <button type="button" class="route-act-btn primary" onclick="openRouteInGoogle()" title="구글 지도에서 길찾기 열기" aria-label="구글 지도에서 길찾기 열기"><i class="ico-slot" data-icon="route"></i></button>
+                <button type="button" class="route-act-btn" id="routeSaveBtn" onclick="saveRouteImage()" title="지도 이미지 저장 (PNG)" aria-label="지도 이미지 저장"><i class="ico-slot" data-icon="download"></i></button>
+                <button type="button" class="route-act-btn" onclick="closeRouteModal()" title="닫기" aria-label="닫기"><i class="ico-slot" data-icon="close"></i></button>
+            </div>
         </div>
     </div>
 
@@ -543,6 +551,7 @@
             pin: "<path d=\"M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/>",
             note: "<path d=\"M4 5h16v10H10l-4 4v-4H4z\"/>",
             route: "<circle cx=\"6\" cy=\"19\" r=\"2\"/><circle cx=\"18\" cy=\"5\" r=\"2\"/><path d=\"M8 19h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6\"/>",
+            close: "<path d=\"M6 6l12 12M18 6 6 18\"/>",
             undo: "<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10a6 6 0 0 1 0 12h-3\"/>",
             redo: "<path d=\"m15 14 5-5-5-5\"/><path d=\"M20 9H10a6 6 0 0 0 0 12h3\"/>",
             calendar: "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>",
